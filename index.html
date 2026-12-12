@@ -27,6 +27,10 @@ input[type=file]{display:none}
 #ctx hr{border:0;border-top:1px solid #244;margin:3px 0}
 #rows td.txt input{width:100%;background:#000;color:#fff;border:1px solid #c5c98f;padding:3px 5px;font:inherit;font-size:16px;user-select:text}
 #lineNo{background:#c5c98f;color:#000;font-weight:bold;padding:4px 12px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+input.nn{width:62px;background:#000;color:#fff;border:1px solid #2b4a52;padding:3px 4px}
+.bgc{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.bgc input[type=range]{width:80px;accent-color:#c5c98f}
+.bgc small{color:#8ca3a8}
 #previewOpts{flex-wrap:wrap;gap:10px}
 #previewOpts label{display:flex;align-items:center;gap:5px;color:#c9d3d5}
 #leadTime{width:74px;background:#000;color:#fff;border:1px solid #2b4a52;padding:4px}
@@ -50,7 +54,9 @@ input[type=file]{display:none}
 #studioStage #pvWrap{flex:1 1 auto;width:100%;height:100%;max-width:100%;max-height:100%;margin:0}
 #studioSeek{flex:1 1 200px;min-width:120px;accent-color:#c5c98f}
 #studioClock{min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
-@media(max-width:700px){.studioTop b{flex:1 0 100%}.studioBottom span:last-child{flex:1 0 100%}}
+@media(max-width:700px){#studioX{position:absolute;top:6px;right:8px;z-index:7;width:38px;height:34px;font-size:20px;line-height:1;background:#7a1f1f;color:#fff;border:1px solid #d66;cursor:pointer}
+#studioX:hover{background:#b02a2a}
+.studioTop b{box-sizing:border-box;padding-right:56px!important;flex:1 0 100%;background:#5a2412;color:#ffe9d6;padding:5px 10px;border-radius:3px;white-space:normal}.studioBottom span:last-child{flex:1 0 100%}}
 
 #pv{height:100%;width:100%;display:block;object-fit:contain;background:#000}
 #tlWrap{flex:1;min-height:190px;margin:0 10px;border:1px solid #244;position:relative}
@@ -78,6 +84,11 @@ th{position:sticky;top:0;background:#06303a;text-align:left;font-weight:normal;p
 td{padding:6px;border-bottom:1px solid #0d3a44;cursor:pointer}
 td:last-child{font-size:17px}
 tr.sel{background:#0d4450}
+.lineFont{margin-left:10px;padding:0 8px;font-size:17px;line-height:24px;vertical-align:middle}
+.lineFont.set{border-color:#c5c98f}
+#lineBox{position:fixed;z-index:8;display:none;flex-direction:column;gap:6px;width:320px;padding:8px;background:#0b252c;border:1px solid #c5c98f;box-shadow:0 6px 24px #000c}
+#lineBox select{width:100%}
+#lineGrid{overflow:auto;min-height:0;flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start;background:#021f26;padding:6px}
 td input{width:76px;background:transparent;color:#fff;border:1px solid #2b4a52;padding:3px}
 #hold{background:#7a5b00;font-weight:bold;min-width:190px}
 input[type=color]{width:28px;height:24px;border:0;background:none;vertical-align:middle;cursor:pointer}
@@ -97,9 +108,9 @@ input[type=color]{width:28px;height:24px;border:0;background:none;vertical-align
 .fdFont{padding:6px 10px;font-size:19px;cursor:pointer;border-bottom:1px solid #0d3a44;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;justify-content:space-between;gap:8px}
 .fdFont:hover{background:#0d3a44}.fdFont.sel{background:#0d4450;outline:1px solid #c5c98f}
 .fdFont i{font-style:normal;color:#8ca3a8;font-size:12px}
-#fdGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;align-content:start;border:1px solid #244;background:#021f26;padding:6px}
+#fdGrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-content:start;border:1px solid #244;background:#021f26;padding:6px}
 .fdTh{position:relative;cursor:pointer;border:1px solid #244;background:#02161b;display:flex;flex-direction:column;align-items:center}
-.fdTh:hover{border-color:#c5c98f}.fdTh.mine{border-color:#6b8f3a}
+.fdTh:hover{border-color:#c5c98f}.fdTh.drag{opacity:.35}.fdTh.over{border:2px dashed #fbbf24}.fdTh.mine{border-color:#6b8f3a}
 .fdTh canvas{width:100%;height:auto;display:block}
 .fdTh small{font-size:10px;color:#8ca3a8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px}
 .fdDel{position:absolute;top:0;right:0;padding:0 6px;line-height:18px;background:#7a1f1f;border-color:#a33}
@@ -124,6 +135,22 @@ input[type=color]{width:28px;height:24px;border:0;background:none;vertical-align
 #prompter div.wait{color:#c9d3d5}
 #prompter div.picked{outline:1px solid #c5c98f}
 #bPrevWork{display:none;background:#5a4a00}
+#studioMain{flex:1 1 0;min-height:0;display:flex}
+#studioMain #studioStage{flex:1 1 0;min-width:0;background:#3a4449}
+#studioStage #pvWrap{background:transparent;border:0;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+#studioStage #pv{width:auto;height:auto;max-width:calc(100% - 8px);max-height:calc(100% - 8px);aspect-ratio:16/9;border:3px solid #ffd54a;box-sizing:content-box}
+#studioStage #pvWrap:after{content:"पीले बॉर्डर के अंदर = वीडियो की असली स्क्रीन";left:8px;right:auto;top:2px;color:#ffd54a}
+.stPanel{display:none;flex:0 0 290px;flex-direction:column;gap:8px;padding:10px;overflow-y:auto;background:#0b252c;border-left:1px solid #0a5a66;color:#c9d3d5}
+.stPanel.show{display:flex}
+.stPanel>*{flex:0 0 auto}
+.stPanel h4{margin:0;color:#f08a7a;font-weight:400;font-size:16px}
+.stPanel label{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.stPanel input[type=range]{width:100%;accent-color:#c5c98f}
+.stPanel .stGrp input[type=range]{flex:1;min-width:0}
+.stPanel .bgc{flex-wrap:wrap}.stPanel .bgc input[type=range]{flex:1;width:auto}
+.stPanel small{color:#8ca3a8;line-height:1.5}
+button.stTab.sel{background:#c5c98f;color:#000;font-weight:bold}
+#pvAdj,#previewOpts{display:none}   /* ये सेटिंग अब "पूरा प्रीव्यू" के दो पैनल में हैं */
 </style>
 </head>
 <body>
@@ -141,6 +168,7 @@ input[type=color]{width:28px;height:24px;border:0;background:none;vertical-align
   <button id="bExport">🎬 वीडियो सेव करें</button>
 </div>
 <div id="hint"></div>
+<input type="hidden" id="posY1" value="36"><input type="hidden" id="posY2" value="66"><input type="hidden" id="posX" value="0">
 
 <section class="view show" id="step1">
   <div id="s1body">
@@ -169,13 +197,9 @@ input[type=color]{width:28px;height:24px;border:0;background:none;vertical-align
 <section class="view" id="step2">
 <div id="pvWrap"><canvas id="pv" width="1280" height="720" style="object-fit:cover"></canvas></div>
 <div class="bar" id="pvAdj">
-  <label>अक्षर साइज़ <input type="range" id="pvSize" min="30" max="90" step="1" value="56" style="width:110px;accent-color:#c5c98f"> <b id="pvSizeV" style="color:#c5c98f;min-width:22px">56</b></label>
-  <span style="color:#456">|</span>
-  <label>फोटो ज़ूम <input type="range" id="pvZoom" min="0.3" max="4" step="0.01" value="1" style="width:110px;accent-color:#c5c98f"> <b id="pvZoomV" style="color:#c5c98f;min-width:40px">100%</b></label>
-  <label>← → <input type="range" id="pvX" min="-0.8" max="0.8" step="0.005" value="0" style="width:90px;accent-color:#c5c98f"></label>
-  <label>↑ ↓ <input type="range" id="pvY" min="-0.8" max="0.8" step="0.005" value="0" style="width:90px;accent-color:#c5c98f"></label>
+  <label title="गीत के बोल का साइज़ — नंबर लिखकर भी सेट करें">अक्षर साइज़ <input type="range" id="pvSize" min="20" max="150" step="1" value="56" style="width:100px;accent-color:#c5c98f"> <input type="number" id="pvSizeN" class="nn" min="20" max="150" step="1" value="56"></label>
+  <span id="pvBgCtl" style="display:contents"></span>
   <select id="pvFit" title="फोटो का आकार"><option value="cover">फोटो पूरी स्क्रीन भरे</option><option value="contain">फोटो पूरी दिखाई दे</option></select>
-  <button id="pvBgReset" title="प्रीव्यू पर माउस से खींचें = फोटो खिसके, माउस का पहिया = ज़ूम">फोटो रीसेट</button>
 </div>
 <div class="bar" id="previewOpts">
   <label>स्क्रॉल प्रीव्यू
@@ -187,6 +211,10 @@ input[type=color]{width:28px;height:24px;border:0;background:none;vertical-align
   </label>
   <label>अगली लाइन पहले
     <input id="leadTime" type="number" min="0" max="10" step="0.1" value="1.5">
+    सेकंड
+  </label>
+  <label title="तीन लाइन मोड: लाइन पूरी गाई जाने के कितने सेकंड बाद वह मिटे और नीचे नई लाइन आए">पूरी होने के बाद हटे
+    <input id="holdAfter" type="number" min="0" max="30" step="0.5" value="1" class="nn">
     सेकंड
   </label>
   <label>ट्रांज़िशन
@@ -207,9 +235,9 @@ input[type=color]{width:28px;height:24px;border:0;background:none;vertical-align
   <button id="bOut">⊖</button><button id="bIn">⊕</button>
   <span class="sp"></span>
   <span id="lineNo" title="अभी यही लाइन ठीक हो रही है">लाइन 000 / 000</span>
-  <button id="bFirst" title="सीधे पहली लाइन पर जाएँ">⏮⏮ पहली</button><button id="bPrev" title="पिछली लाइन">⏮</button><button id="bBack" title="1 सेकंड पीछे">❮</button>
+  <button id="bFirst" title="सीधे पहली लाइन पर जाएँ">⏮⏮ पहली</button><button id="bPrev" title="पिछली लाइन">⏮</button>
   <button id="bPlay" style="min-width:60px">▶</button>
-  <button id="bFwd" title="1 सेकंड आगे">❯</button><button id="bNext" title="अगली लाइन">⏭</button><button id="bLast" title="सीधे आख़िरी लाइन पर जाएँ">आख़िरी ⏭⏭</button>
+  <button id="bNext" title="अगली लाइन">⏭</button><button id="bLast" title="सीधे आख़िरी लाइन पर जाएँ">आख़िरी ⏭⏭</button>
   <span class="sp"></span>
   <span id="clock">0.00</span>
   🔊 <input type="range" id="vol" min="0" max="1" step="0.05" value="1" style="width:100px;accent-color:#6c3">
@@ -221,10 +249,10 @@ input[type=color]{width:28px;height:24px;border:0;background:none;vertical-align
   <button id="bReset">Reset</button><label class="btn"><input type="checkbox" id="tips" checked> Show Help Tips</label><button id="bTap">● शब्द-दर-शब्द समय (Space)</button>
   <span class="sp"></span>
   <button id="bFontOpt" title="फ़ॉन्ट, रंग और रेडीमेड स्टाइल चुनें">🎨 फ़ॉन्ट / स्टाइल</button>
-  <input type="color" id="c6" value="#1e7bff" style="display:none"><input type="color" id="c7" value="#ffff00" style="display:none">
+  <input type="color" id="c6" value="#0a7cff" style="display:none"><input type="color" id="c7" value="#ffff00" style="display:none">
   <select id="font" title="फ़ॉन्ट"><option>Mangal</option><option>Nirmala UI</option><option>Aparajita</option><option>Kokila</option><option>Utsaah</option></select>
-  <label>साइज़ <input type="range" id="size" min="30" max="90" value="56" style="width:80px;vertical-align:middle"></label>
-  <span title="अक्षर, बॉर्डर, परछाईं">गाने से पहले <input type="color" id="c0" value="#ffff00"><input type="color" id="c1" value="#ff7ec4"><input type="color" id="c2" value="#ff0a78"></span>
+  <label>साइज़ <input type="range" id="size" min="20" max="150" value="56" style="width:80px;vertical-align:middle"> <input type="number" id="sizeN" class="nn" min="20" max="150" step="1" value="56"></label>
+  <span title="अक्षर, बॉर्डर, परछाईं">गाने से पहले <input type="color" id="c0" value="#ffff00"><input type="color" id="c1" value="#ff80c0"><input type="color" id="c2" value="#ff0080"></span>
   <span title="अक्षर, बॉर्डर, परछाईं">गाने के बाद <input type="color" id="c3" value="#ffffff"><input type="color" id="c4" value="#ffff00"><input type="color" id="c5" value="#00ff55"></span>
   <label class="btn">फोटो<input type="file" id="fBg" accept="image/*"></label>
   <button id="bBg">पृष्ठभूमि: काली</button>
@@ -232,40 +260,54 @@ input[type=color]{width:28px;height:24px;border:0;background:none;vertical-align
 </section>
 <button id="pvClose">✕ प्रीव्यू बंद करें (Esc)</button>
 <div id="studio" aria-label="वीडियो स्टूडियो प्रीव्यू">
+  <button id="studioX" title="बंद करें और एडिट स्क्रीन पर लौटें (Esc)">✕</button>
   <div class="studioTop">
-    <b>वीडियो स्टूडियो — लाइव प्रीव्यू</b>
+    <b>👁 पूरा प्रीव्यू — यह सिर्फ़ देखने और सेटिंग जाँचने की स्क्रीन है (एडिट स्क्रीन नहीं)। लाइनों का समय ठीक करने के लिए "एडिट स्क्रीन पर लौटें" दबाएँ।</b>
     <span class="sp"></span>
-    <span class="stGrp" title="गीत के बोल का साइज़ (शॉर्टकट: + और -)">
-      <button id="stSm">A−</button>
-      <input type="range" id="stSize" min="30" max="90" step="1" value="56">
-      <button id="stBig">A+</button>
-      <span id="stSizeV">56</span>
-    </span>
+    <button id="stTabBg" class="stTab">🖼 बैकग्राउंड फोटो</button>
+    <button id="stTabFont" class="stTab">🔤 फ़ॉन्ट</button>
+    <button id="studioPlay">▶ चलाएँ</button>
+    <button id="studioClose">← एडिट स्क्रीन (Fine Adjustment) पर लौटें</button>
+  </div>
+  <div id="studioMain">
+  <div id="studioStage"></div>
+  <aside id="stPanelBg" class="stPanel">
+    <h4>🖼 बैकग्राउंड फोटो</h4>
+    <button id="studioPhoto">＋ फोटो चुनें / बदलें</button>
+    <select id="studioFit" title="फोटो का आकार">
+      <option value="cover">फोटो पूरी स्क्रीन भरे</option>
+      <option value="contain">फोटो पूरी दिखाई दे</option>
+    </select>
+    <span id="stBgCtl" style="display:contents"></span>
+    <small>प्रीव्यू पर माउस से फोटो खिसकाएँ, पहिया घुमाकर ज़ूम करें।</small>
+  </aside>
+  <aside id="stPanelFont" class="stPanel">
+    <h4>🔤 फ़ॉन्ट</h4>
     <select id="stFont" title="फ़ॉन्ट"><option>Mangal</option><option>Nirmala UI</option><option>Aparajita</option><option>Kokila</option><option>Utsaah</option></select>
+    <label>अक्षर साइज़ (नंबर लिखें) <input type="number" id="stSizeN" class="nn" min="20" max="150" step="1" value="56"></label>
+    <span class="stGrp"><button id="stSm">A−</button><input type="range" id="stSize" min="20" max="150" step="1" value="56"><button id="stBig">A+</button></span>
+    <button id="stFit">⛶ पूरी स्क्रीन में फिट करें</button>
+    <small id="stFitNote"></small>
+    <label>ऊपर वाली लाइन की ऊँचाई <input type="number" class="nn" data-pos="posY1" min="5" max="95"></label>
+    <input type="range" data-pos="posY1" min="5" max="95">
+    <label>नीचे वाली लाइन की ऊँचाई <input type="number" class="nn" data-pos="posY2" min="5" max="95"></label>
+    <input type="range" data-pos="posY2" min="5" max="95">
+    <label>बाएँ ← → दाएँ <input type="number" class="nn" data-pos="posX" min="-40" max="40"></label>
+    <input type="range" data-pos="posX" min="-40" max="40">
+    <button id="stPosReset">📍 लाइनों की जगह रीसेट</button>
+    <small>ऊँचाई: 0 = सबसे ऊपर, 100 = सबसे नीचे।</small>
     <select id="stMode" title="स्क्रॉल का तरीका">
       <option value="two">दो लाइनें</option>
       <option value="three">तीन लाइनें (ऊपर मिटे, नीचे नई आए)</option>
       <option value="all">पूरा गीत (ऑटो स्क्रॉल)</option>
     </select>
+    <label title="लाइन पूरी होने के कितने सेकंड बाद मिटे">पूरी होने के बाद हटे (सेकंड) <input type="number" id="stHold" class="nn" min="0" max="30" step="0.5" value="1"></label>
     <select id="stTrans" title="स्क्रॉल की गति">
       <option value="0.25">तेज़</option><option value="0.5">स्मूद</option><option value="0.8">धीमा</option><option value="1.2">बहुत धीमा</option>
     </select>
-    <span class="stGrp" title="फोटो ज़ूम / जगह (प्रीव्यू पर माउस से खींचकर भी खिसका सकते हैं, पहिये से ज़ूम)">
-      फोटो ज़ूम <input type="range" id="stZoom" min="0.3" max="4" step="0.01" value="1">
-      <span id="stZoomV" style="min-width:40px;color:#c5c98f">100%</span>
-      ← → <input type="range" id="stX" min="-0.8" max="0.8" step="0.005" value="0">
-      ↑ ↓ <input type="range" id="stY" min="-0.8" max="0.8" step="0.005" value="0">
-      <button id="stBgReset">रीसेट</button>
-    </span>
-    <button id="studioPhoto">＋ बैकग्राउंड फोटो</button>
-    <select id="studioFit" title="फोटो का आकार">
-      <option value="cover">फोटो पूरी स्क्रीन भरे</option>
-      <option value="contain">फोटो पूरी दिखाई दे</option>
-    </select>
-    <button id="studioPlay">▶ चलाएँ</button>
-    <button id="studioClose">✕ बंद करें</button>
+    <button id="stColors">🎨 रंग / स्टाइल गैलरी</button>
+  </aside>
   </div>
-  <div id="studioStage"></div>
   <div class="studioBottom">
     <button id="studioBack">⏮ शुरुआत</button>
     <input id="studioSeek" type="range" min="0" max="60" step="0.01" value="0">
@@ -2227,10 +2269,13 @@ function spread(text,start,end){
 }
 function toChars(l){
   toWords(l);
+  const br=new Set();
   l.units=l.units.flatMap(u=>{
     const a=Array.from(u.t),d=(u.e-u.s)/a.length;
-    return a.map((t,i)=>({t,w:u.w,s:r2(u.s+i*d),e:r2(u.s+(i+1)*d)}));
+    let sp=false;
+    return a.flatMap((t,i)=>{if(t===' '){sp=true;return[]}const x={t,w:u.w,s:r2(u.s+i*d),e:r2(u.s+(i+1)*d)};if(sp){br.add(x);sp=false}return[x]});
   });
+  renumber(l.units,br);
 }
 function toWords(l){
   const out=[];
@@ -2245,14 +2290,14 @@ const lStart=l=>l.units[0].s, lEnd=l=>l.units[l.units.length-1].e;
 /* ---------- इतिहास और ऑटो-सेव ---------- */
 const snap=()=>JSON.stringify(lines);
 function push(){undo.push(snap());if(undo.length>100)undo.shift();redo=[]}
-const SETS=['font','size','c0','c1','c2','c3','c4','c5','c6','c7','xRes','xQ','xFps','xPos'];
+const SETS=['font','size','c0','c1','c2','c3','c4','c5','c6','c7','xRes','xQ','xFps','xPos','posY1','posY2','posX'];
 const project=()=>({v:2,lines,ri,cur,audioName,settings:Object.fromEntries(SETS.map(k=>[k,$(k).value]))});
 function store(){try{if(lines.length)localStorage.setItem('karaoke-project',JSON.stringify(project()))}catch(e){}render()}
 function load(d){
   const ls=Array.isArray(d)?d:d.lines;
   if(!ls.every(l=>typeof l.text==='string'&&l.units.length))throw 0;
   if(d.settings&&d.settings.font)ensureFontOption(d.settings.font);
-  lines=ls;ri=d.ri||0;cur=Math.max(0,Math.min(d.cur||0,lines.length-1));
+  lines=ls;ri=d.ri||0;cur=0;opened=false;
   for(const k of SETS)if(d.settings&&d.settings[k]!==undefined)$(k).value=d.settings[k];
 }
 /* गाना और फोटो ब्राउज़र में याद रखना */
@@ -2348,10 +2393,17 @@ function endWord(){
 /* ---------- क्रम 1: लाइन रिकॉर्ड ---------- */
 const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 let shown=-1;
+const famOf=l=>`"${(l&&l.font)||$('font').value}","Nirmala UI","Noto Sans Devanagari",sans-serif`;
+const escA=v=>esc(v).replace(/"/g,'&quot;');
+const fontStyle=l=>l.font?` style="font-family:${escA(famOf(l))}"`:'';
+function fontBox(l){
+  const c=l.colors,css=c?` style="color:${escA(c[0])};background:${escA(c[1])}"`:'';
+  return `<button class="lineFont${l.font||c?' set':''}" title="इस लाइन का फ़ॉन्ट और स्टाइल"${css}>अ ▾</button>`;
+}
 function render(){
   $('rows').innerHTML=lines.map((l,i)=>l.rec?`<tr data-i="${i}" class="${i===(chosen??cur)?'sel':''}"><td>☑ ${String(i+1).padStart(3,'0')}</td>
     <td><input type="number" step="0.1" min="0" data-k="s" value="${lStart(l).toFixed(2)}"></td>
-    <td><input type="number" step="0.1" min="0" data-k="e" value="${lEnd(l).toFixed(2)}"></td><td class="txt">${esc(l.text)}</td></tr>`:'').join('');
+    <td><input type="number" step="0.1" min="0" data-k="e" value="${lEnd(l).toFixed(2)}"></td><td class="txt"><span${fontStyle(l)}>${esc(l.text)}</span>${fontBox(l)}</td></tr>`:'').join('');
   const n=lines.filter(l=>!l.rec).length;
   $('left_count').textContent=lines.length?(n?`${lines.length-n} लाइन हो गईं, ${n} बाकी`:'सभी लाइनें सेट हो गईं ✓'):'';
   shown=-1;
@@ -2361,10 +2413,10 @@ function prompter(t){
   if(!hold)lines.forEach((l,i)=>{if(l.rec&&t>=lStart(l)&&(at<0||lStart(l)>=lStart(lines[at])))at=i});
   // गाना रुका हो और कोई लाइन चुनी हो तो वही लाइन मुख्य दिखे (दोबारा एडिट के समय)
   const focus=(!hold&&chosen!==null&&lines[chosen]&&audio.paused)?chosen:at;
-  const key=[at,ri,chosen,!!hold,focus,lines.length].join();
+  const key=[at,ri,chosen,!!hold,focus,lines.length,lines.map(l=>l.font||'')].join();
   if(key===shown)return;shown=key;
   const pn=$('prompter');
-  pn.innerHTML=lines.map((l,i)=>`<div data-i="${i}" class="${i===focus?'now':i===ri?'next':l.rec?'done':'wait'}${i===chosen?' picked':''}"><small>${String(i+1).padStart(3,'0')}</small>${esc(l.text)}</div>`).join('');
+  pn.innerHTML=lines.map((l,i)=>`<div data-i="${i}" class="${i===focus?'now':i===ri?'next':l.rec?'done':'wait'}${i===chosen?' picked':''}"${fontStyle(l)}><small>${String(i+1).padStart(3,'0')}</small>${esc(l.text)}</div>`).join('');
   const el=pn.children[focus>=0?focus:Math.min(ri,lines.length-1)];
   if(el)pn.scrollTop=Math.max(0,el.offsetTop-(pn.clientHeight-el.offsetHeight)/2);
   const row=$('rows').querySelector(`tr[data-i="${focus}"]`);
@@ -2377,8 +2429,9 @@ function pick(i){
   if(l.rec){audio.currentTime=Math.max(0,lStart(l)-2);hint('मिटाने के लिए Delete दबाएँ। दोबारा सेट करना हो तो गाना चलाकर Space दबाएँ।')}
 }
 $('prompter').onclick=e=>{const d=e.target.closest('[data-i]');if(d)pick(+d.dataset.i)};
-$('rows').onclick=e=>{if(e.target.tagName==='INPUT')return;const d=e.target.closest('tr');if(d)pick(+d.dataset.i)};
-$('rows').ondblclick=e=>{if(e.target.tagName==='INPUT')return;if(e.target.closest('tr'))show(2)};
+$('rows').onclick=e=>{const b=e.target.closest('.lineFont');if(b){e.stopPropagation();return openLineBox(b,+b.closest('tr').dataset.i)}
+  if(e.target.tagName==='INPUT')return;const d=e.target.closest('tr');if(d)pick(+d.dataset.i)};
+$('rows').ondblclick=e=>{if(/^(INPUT|BUTTON)$/.test(e.target.tagName))return;if(e.target.closest('tr'))show(2)};
 $('rows').onchange=e=>{
   const l=lines[+e.target.closest('tr').dataset.i],v=parseFloat(e.target.value);
   if(!(v>=0))return render();
@@ -2507,9 +2560,12 @@ function redoLast(){
 }
 $('bClear').onclick=removeLine;
 $('bGo2').onclick=()=>show(2);
+let opened=false;   // Fine Adjustment पहली बार खुलने पर पहली लाइन से
 function show(n){
   holdEnd();stopTap();screen=n;stopAt=null;
   if(chosen!==null&&lines[chosen])cur=chosen;
+  else if(n===2&&!opened)cur=0;
+  if(n===2)opened=true;
   chosen=null;
   if(n===2)lines.forEach(l=>delete l.open);
   $('step1').classList.toggle('show',n===1);$('step2').classList.toggle('show',n===2);
@@ -2543,8 +2599,6 @@ function toggle(){
   audio.play();
 }
 $('bPlay').onclick=()=>{$('bPlay').blur();toggle()};
-$('bBack').onclick=()=>audio.currentTime=Math.max(0,now()-1);
-$('bFwd').onclick=()=>audio.currentTime=now()+1;
 $('bPrev').onclick=()=>select(cur-1,true);
 $('bFirst').onclick=()=>select(0,true);
 $('bLast').onclick=()=>select(lines.length-1,true);
@@ -2596,12 +2650,12 @@ audio.onloadedmetadata=()=>$('scroll').max=$('seek').max=audio.duration;
 
 /* ---------- स्क्रीन के अक्षर ---------- */
 function layout(c,l,W,size){
-  c.font=`bold ${size}px "${$('font').value}","Nirmala UI","Noto Sans Devanagari",sans-serif`;
+  c.font=`bold ${size}px ${famOf(l)}`;
   let w=c.measureText(l.text).width;
   if(w>W*.92){size=size*W*.92/w;c.font=c.font.replace(/[\d.]+px/,size+'px');w=c.measureText(l.text).width}
   return {w,size};
 }
-const pal=sung=>sung?[$('c3').value,$('c4').value,$('c5').value,$('c7').value]:[$('c0').value,$('c1').value,$('c2').value,$('c6').value];
+const pal=(sung,cols)=>{const c=cols||COLOR_IDS.map(id=>$(id).value);return(sung?[3,4,5,7]:[0,1,2,6]).map(i=>c[i])};
 function styled(c,text,x,y,s,sung,P){
   c.lineJoin='round';
   P=P||pal(sung);   // [अक्षर, बॉर्डर, परछाईं, बाहरी लाइन]
@@ -2627,10 +2681,10 @@ function sungWidth(c,l,t){
 function drawLine(l,t,y){
   const W=pv.width;
   pc.save();pc.textBaseline='middle';
-  const {w,size}=layout(pc,l,W,+$('size').value*1.4*W/1280),x=(W-w)/2;
+  const {w,size}=layout(pc,l,W,+$('size').value*1.4*W/1280),x=(W-w)/2+(+$('posX').value||0)/100*W;
   const sw=sungWidth(pc,l,t),cut=sw>=w-.5?W:x+sw;
-  const part=(from,to,sung)=>{pc.save();pc.beginPath();pc.rect(from,y-size*1.5,to-from,size*3);pc.clip();styled(pc,l.text,x,y,size,sung);pc.restore()};
-  if(sw<=0||$('fx').value==='0')styled(pc,l.text,x,y,size,false);
+  const part=(from,to,sung)=>{pc.save();pc.beginPath();pc.rect(from,y-size*1.5,to-from,size*3);pc.clip();styled(pc,l.text,x,y,size,sung,pal(sung,l.colors));pc.restore()};
+  if(sw<=0||$('fx').value==='0')styled(pc,l.text,x,y,size,false,pal(false,l.colors));
   else{part(0,cut,true);if(cut<W)part(cut,W,false)}
   pc.restore();
 }
@@ -2642,7 +2696,10 @@ function drawPreview(t){
   if(bgMode===2&&bgImg){
     const k=bgFit==='contain'?Math.min(W/bgImg.width,H/bgImg.height):Math.max(W/bgImg.width,H/bgImg.height);
     const bw=bgImg.width*k*bgZoom,bh=bgImg.height*k*bgZoom;
+    pc.save();
+    if(bgBr||bgCo||bgSa||bgBl)pc.filter=`brightness(${100+bgBr}%) contrast(${100+bgCo}%) saturate(${100+bgSa}%)`+(bgBl?` blur(${(bgBl*W/1280).toFixed(1)}px)`:'');
     pc.drawImage(bgImg,W/2+bgX*W-bw/2,H/2+bgY*H-bh/2,bw,bh);
+    pc.restore();
   }
   const recorded=lines.map((l,i)=>({l,i})).filter(x=>x.l.rec||(!(exporting||previewing)&&x.i===cur)).sort((a,b)=>lStart(a.l)-lStart(b.l));
   if(!recorded.length)return;
@@ -2711,53 +2768,46 @@ function drawPreview(t){
     return;
   }
 
+  const hold=Math.max(0,Math.min(30,parseFloat($('holdAfter')?.value)||0));
+  const p1=H*(+$('posY1').value)/100,p2=H*(+$('posY2').value)/100;
+  const ease=q=>q*q*(3-2*q);
+
   if(mode==='three'){
-    // तीन-लाइन मोड: एक समय में 2 लाइनें दिखती हैं। जब बीच वाली लाइन गाई जा रही हो और पूरी होने से
-    // पहले (लीड टाइम पर) ऊपर वाली लाइन धीरे-धीरे मिटती है और उसी समय नीचे तीसरी लाइन उभरने लगती है।
-    const sp=Math.max(H*.2,fs*1.5),n=recorded.length;
-    const F=m=>{
-      const a=lStart(recorded[m].l),b=lEnd(recorded[m].l);
-      return Math.max(a+(b-a)*.4,b-lead);   // लाइन के आधे के बाद ही बदलाव शुरू
-    };
+    // गाई जा रही लाइन हमेशा ऊपर की जगह पर टिकी रहती है, उसके नीचे अगली लाइन।
+    // लाइन पूरी होने के बाद (अगली लाइन शुरू होने से पहले के खाली समय में) वह हल्की होकर मिटती है
+    // और नीचे वाली लाइन ऊपर आती है। खाली समय न हो तो सिर्फ़ 0.25 सेकंड का छोटा सरकाव।
+    let base=0;
+    for(let k=1;k<recorded.length;k++){
+      const e=lEnd(recorded[k-1].l),gap=Math.max(0,lStart(recorded[k].l)-e);
+      const d=Math.max(.25,Math.min(trans,gap));
+      const from=e+Math.max(0,Math.min(hold,gap-d));
+      base+=ease(clamp01((t-from)/d));
+    }
     recorded.forEach((item,k)=>{
-      const rel=k-c;
-      if(rel<-1.6||rel>2.2)return;
-      let alpha=1;
-      if(k>=2)alpha*=clamp01((t-F(k-1))/trans);        // नीचे नई लाइन उभरे
-      if(k+1<n)alpha*=1-clamp01((t-F(k+1))/trans);     // ऊपर की लाइन मिटे
+      const rel=k-base,alpha=rel<0?clamp01(1+rel):clamp01(2-rel);
       if(alpha<=.003)return;
-      const y=H*.5+rel*sp;
       pc.save();pc.globalAlpha=alpha;
-      if(rel>0){
-        pc.save();pc.globalAlpha=alpha*clamp01(rel);
-        pc.fillStyle='#073b49';pc.fillRect(W*.04,y-sp*.42,W*.92,sp*.84);
-        pc.restore();
-      }
-      drawLine(item.l,k===curK?localT:t,y);
+      drawLine(item.l,k===curK?localT:t,p1+rel*(p2-p1));
       pc.restore();
     });
     return;
   }
 
-  // दो-पंक्ति मोड: अगली लाइन पहले फेड-इन होती है, फिर ऊपर की जगह तक सरकती है।
-  const y1=H*.42,y2=H*.70;
+  // दो-लाइन मोड: कोई लाइन ऊपर-नीचे नहीं सरकती। लाइनें बारी-बारी से ऊपर और नीचे की जगह लेती हैं;
+  // एक जगह गाना चल रहा हो तो दूसरी जगह पर आने वाली लाइन दिखती है।
+  const n=recorded.length,swap=[];
+  for(let k=2;k<n;k++){
+    const e=lEnd(recorded[k-2].l),room=Math.max(0,lStart(recorded[k].l)-e);
+    const f=Math.max(.05,Math.min(trans/2,room/2));
+    swap[k]={at:e+Math.max(0,Math.min(hold,room-2*f)),f};
+  }
   recorded.forEach((item,k)=>{
-    const rel=k-c;
-    if(rel<-1.05||rel>2.05)return;
-    let R=1;
-    if(k>0)R=editing?1:clamp01((t-(lEnd(recorded[k-1].l)-lead))/trans);
-    let alpha=1,slide=0;
-    if(rel<0)alpha=clamp01(1+rel);
-    else if(rel>0){alpha=R*clamp01(2-rel);slide=(1-R)*H*.10}
+    let alpha=1;
+    if(k>=2)alpha*=clamp01((t-swap[k].at-swap[k].f)/swap[k].f);   // पुरानी के मिटने के बाद नई उभरे
+    if(k+2<n)alpha*=1-clamp01((t-swap[k+2].at)/swap[k+2].f);
     if(alpha<=.003)return;
-    const y=y1+rel*(y2-y1)+slide;
     pc.save();pc.globalAlpha=alpha;
-    if(rel>0){
-      pc.save();pc.globalAlpha=alpha*clamp01(rel);
-      pc.fillStyle='#073b49';pc.fillRect(W*.04,y-H*.075,W*.92,H*.15);
-      pc.restore();
-    }
-    drawLine(item.l,k===curK?localT:t,y);
+    drawLine(item.l,k===curK?localT:t,k%2?p2:p1);
     pc.restore();
   });
 }
@@ -2798,6 +2848,7 @@ function drawTimeline(){
       tc.beginPath();tc.arc(x2,top+h+11,6,0,7);tc.strokeStyle='#cdd';tc.stroke();
       tc.strokeStyle='#9bb';
       splitPoints(u).forEach(q=>tc.strokeRect(X(q.t)-4,top-15,8,8));
+      joinPoints(u).forEach(q=>{tc.fillStyle='#ff9800';tc.fillRect(X(q.t)-5,top-16,10,10)});
       if(n){if(wordEnd){tc.fillStyle='#0a84d8';tc.fillRect(X(n.s)-5,top-16,10,10)}else tc.strokeRect(X(n.s)-4,top-15,8,8)}
     });
     tc.strokeStyle='#cdd';tc.strokeRect(a,top,b-a,h);
@@ -2826,17 +2877,62 @@ function drawTimeline(){
 }
 function splitPoints(u){
   const c=Array.from(u.t);
-  return c.slice(1).map((_,i)=>({k:i+1,t:u.s+(u.e-u.s)*(i+1)/c.length}));
+  return c.slice(1).map((_,i)=>({k:i+1,t:u.s+(u.e-u.s)*(i+1)/c.length})).filter(q=>c[q.k]!==' '&&c[q.k-1]!==' ');
 }
 function splitUnit(l,i,k){
   const u=l.units[i],c=Array.from(u.t),m=r2(u.s+(u.e-u.s)*k/c.length);
-  l.units.splice(i,1,{...u,t:c.slice(0,k).join(''),e:m},{...u,t:c.slice(k).join(''),s:m});
+  const a={...u,t:c.slice(0,k).join(''),e:m},b={...u,t:c.slice(k).join(''),s:m};delete a.j;delete b.j;
+  l.units.splice(i,1,a,b);
+}
+/* नीले बॉक्स पर क्लिक: वह बॉक्स हटे और दोनों शब्द एक हिस्सा बन जाएँ */
+// j = जोड़े गए हर शब्द-जोड़ का असली समय (हिस्से की लंबाई के अनुपात में), ताकि दोबारा अलग करने पर वही समय लौटे
+function joinUnits(l,i){
+  const a=l.units[i-1],b=l.units[i],d=(b.e-a.s)||1;
+  const marks=u=>{let n=u.t.split(' ').length-1;return u.j&&u.j.length===n?u.j:null};
+  const conv=u=>{
+    const n=u.t.split(' ').length-1,old=marks(u),c=Array.from(u.t);let k=0;
+    return Array.from({length:n},(_,q)=>{
+      k=c.indexOf(' ',q?k+1:0);
+      const f=old?old[q]:[k/c.length,(k+1)/c.length];
+      return f.map(v=>(u.s+(u.e-u.s)*v-a.s)/d);
+    });
+  };
+  const j=[...conv(a),[(a.e-a.s)/d,(b.s-a.s)/d],...conv(b)];
+  l.units.splice(i-1,2,{...a,t:a.t+' '+b.t,e:b.e,j});
+  l.units.forEach((u,k)=>{if(k>=i&&u.w===b.w)u.w=a.w});
+}
+// हर शब्द को फिर से अलग क्रमांक देना
+function renumber(units,breaks){
+  let w=0,prev;
+  units.forEach((u,i)=>{const old=u.w;if(i&&(old!==prev||breaks.has(u)))w++;prev=old;u.w=w});
+}
+// नारंगी बॉक्स: जुड़े हुए हिस्से को n-वें खाली स्थान से वापस अलग करना
+function unjoin(l,i,n){
+  const u=l.units[i],parts=u.t.split(' '),c=Array.from(u.t);let k=-1;
+  for(let q=0;q<=n;q++)k=c.indexOf(' ',k+1);
+  const good=u.j&&u.j.length===parts.length-1;
+  const f=good?u.j[n]:[k/c.length,(k+1)/c.length],at=v=>r2(u.s+(u.e-u.s)*v);
+  const e=at(f[0]),s2=Math.max(e,at(f[1]));
+  const map=(list,from,len)=>list.map(p=>p.map(v=>(v-from)/(len||1)));
+  const a={...u,t:parts.slice(0,n+1).join(' '),e},b={...u,t:parts.slice(n+1).join(' '),s:s2};
+  delete a.j;delete b.j;
+  if(good){a.j=map(u.j.slice(0,n),0,f[0]);b.j=map(u.j.slice(n+1),f[1],1-f[1])}
+  l.units.splice(i,1,a,b);
+  renumber(l.units,new Set([b]));
+}
+// जुड़े हिस्से के अंदर हर शब्द-जोड़ की जगह
+function joinPoints(u){
+  const c=Array.from(u.t),out=[];
+  c.forEach((ch,k)=>{if(ch!==' ')return;const n=out.length,good=u.j&&u.j[n];
+    out.push({n,t:u.s+(u.e-u.s)*(good?u.j[n][1]:(k+1)/c.length)})});
+  return out;
 }
 function hit(x,y){
   const l=lines[cur];if(!l)return null;
   const top=TL_TOP,h=Math.min(60,tl.clientHeight-top-24),u=l.units;
   const near=(t,d=14)=>Math.abs(x-X(t))<=d;
   if(l.split&&y>=top-20&&y<top){
+    for(let i=0;i<u.length;i++)for(const q of joinPoints(u[i]))if(near(q.t,7))return{k:'unjoin',i,at:q.n};
     for(let i=1;i<u.length;i++)if(near(u[i].s,6))return{k:'start',i};
     for(let i=0;i<u.length;i++)for(const q of splitPoints(u[i]))if(near(q.t,6))return{k:'split',i,at:q.k};
   }
@@ -2856,6 +2952,7 @@ tl.onpointerdown=e=>{
   drag=!tap&&hit(x,y);
   if(drag){
     if(drag.k==='move'){drag.x=x;drag.all=e.shiftKey;drag.base=snap();drag.moved=false;drag.wasPlaying=!audio.paused;hint(drag.all?'Shift+खींच: इस लाइन और आगे की सभी लाइनें खिसकेंगी':'बीच से खींचकर पूरी लाइन इधर-उधर करें')}
+    else if(drag.k==='unjoin'){const d=drag;drag=null;edit(l=>unjoin(l,d.i,d.at));hint('शब्द फिर से अलग हो गए। (Ctrl+Z = वापस)')}
     else if(drag.k==='split'){const d=drag;drag=null;edit(l=>splitUnit(l,d.i,d.at))}
     else{
       drag.x=x;drag.moved=false;push();drag.wasPlaying=!audio.paused;
@@ -2894,7 +2991,7 @@ function moveLine(x){
 }
 tl.onpointermove=e=>{
   const x=timelineX(e),y=e.clientY-tl.getBoundingClientRect().top;
-  if(!drag){const h=hit(x,y);tl.style.cursor=h?(h.k==='move'?'grab':h.k==='split'?'pointer':'ew-resize'):'default';return}
+  if(!drag){const h=hit(x,y);tl.style.cursor=h?(h.k==='move'?'grab':h.k==='split'||h.k==='unjoin'?'pointer':'ew-resize'):'default';return}
   const t=drag.off!==undefined?r3(Math.max(0,T(x)+drag.off)):r2(Math.max(0,T(x)));
   if(drag.k==='seek'){audio.currentTime=t;return}
   if(drag.k==='move'){moveLine(x);return}
@@ -2937,6 +3034,12 @@ function playTo(i){
 tl.onpointerup=tl.onpointercancel=e=>{
   const d=drag;drag=null;
   if(!d||d.k==='seek')return;
+  if(d.k==='start'&&!d.moved&&e.type==='pointerup'){
+    const l=lines[cur];
+    if(l.units[d.i].w!==l.units[d.i-1].w){   // सिर्फ़ नीला बॉक्स (pointerdown पर undo पहले ही सेव हो चुका है)
+      joinUnits(l,d.i);store();info();hint('बॉक्स हट गया, दोनों शब्द जुड़ गए। (Ctrl+Z = वापस)');return;
+    }
+  }
   if(d.k==='move'){
     if(!d.moved)audio.currentTime=Math.max(0,T(timelineX(e)));else store();
     return;
@@ -2980,7 +3083,7 @@ async function saveProject(){
   if(!lines.length)return hint('सेव करने के लिए पहले बोल डालें।');
   hint('प्रोजेक्ट सेव हो रहा है (गाना और फोटो भी फ़ाइल में रखे जा रहे हैं)…');
   const d=project();d.v=3;d.saved=new Date().toISOString();
-  d.extra={leadTime:$('leadTime').value,previewMode:$('previewMode').value,transitionTime:$('transitionTime').value,bgMode,bgFit,bgZoom,bgX,bgY};
+  d.extra={holdAfter:$('holdAfter').value,leadTime:$('leadTime').value,previewMode:$('previewMode').value,transitionTime:$('transitionTime').value,bgMode,bgFit,bgZoom,bgX,bgY,bgBr,bgCo,bgSa,bgBl};
   let note='';
   try{
     if(hasAudio&&audio.src){const b=await (await fetch(audio.src)).blob();d.audio={name:audioName,type:b.type,data:await blobToURL(b)}}
@@ -2988,6 +3091,8 @@ async function saveProject(){
     if(bg)d.bg={name:bg.name||'bg',type:bg.type,data:await blobToURL(bg)};
     const fb=customFonts[$('font').value];
     if(fb)d.font={name:$('font').value,type:fb.type,data:await blobToURL(fb)};
+    d.lineFonts=[];
+    for(const n of new Set(lines.map(l=>l.font)))if(customFonts[n])d.lineFonts.push({name:n,data:await blobToURL(customFonts[n])});
   }catch(e){note=' (गाना फ़ाइल में नहीं जुड़ सका — खोलते समय MP3 दोबारा चुननी होगी)'}
   const name=(audioName.replace(/\.[^.]+$/,'')||'karaoke')+'-project.json';
   download(new Blob([JSON.stringify(d)],{type:'application/json'}),name);
@@ -2999,10 +3104,12 @@ $('fProj').onchange=async e=>{
   try{
     const d=JSON.parse(await f.text());
     if(d.font&&d.font.data){try{const fbb=await (await fetch(d.font.data)).blob();await registerFont(d.font.name,fbb);persistFonts()}catch(e){}}
+    for(const lf of d.lineFonts||[]){try{await registerFont(lf.name,await (await fetch(lf.data)).blob());persistFonts()}catch(e){}}
     holdEnd();stopTap();audio.pause();push();load(d);
     if(d.extra){
-      for(const k of ['leadTime','previewMode','transitionTime'])if(d.extra[k]!==undefined)$(k).value=d.extra[k];
+      for(const k of ['leadTime','previewMode','transitionTime','holdAfter'])if(d.extra[k]!==undefined)$(k).value=d.extra[k];
       if(d.extra.bgFit)bgFit=d.extra.bgFit;
+      bgBr=+d.extra.bgBr||0;bgCo=+d.extra.bgCo||0;bgSa=+d.extra.bgSa||0;bgBl=+d.extra.bgBl||0;
       if(d.extra.bgZoom)setBgAdj(d.extra.bgZoom,d.extra.bgX||0,d.extra.bgY||0);else syncBgUI();
     }
     let restored=false;
@@ -3018,7 +3125,7 @@ $('fProj').onchange=async e=>{
       useBg(bb,d.extra?d.extra.bgMode===2:true);idb('readwrite',s=>s.put(bb,'bg'));
     }else if(d.extra&&d.extra.bgMode!==undefined&&d.extra.bgMode<2)setBg(d.extra.bgMode);
     view=0;undo=[];redo=[];chosen=null;
-    store();select(cur);
+    store();select(0,true);
     hint(hasAudio?(restored?'प्रोजेक्ट खुल गया — गाना, बोल और समय सब वापस आ गया। सीधे आगे का काम करें।':'प्रोजेक्ट खुल गया। जहाँ छोड़ा था वहीं से करें।'):'प्रोजेक्ट खुल गया। अब वही गाना चुनें: '+(d.audioName||'MP3'));
   }catch(err){hint('यह प्रोजेक्ट फ़ाइल सही नहीं है।')}
   e.target.value='';
@@ -3167,31 +3274,66 @@ audio.onended=()=>{if(exporting&&!exporting.fast)finishExport(false);holdEnd();i
 
 
 /* ---------- प्रीव्यू देखते हुए अक्षर साइज़ और फोटो का ज़ूम / जगह ---------- */
+/* हर सेटिंग में 0 = फोटो/अक्षर अपनी असली (Natural) हालत में। गड़बड़ हो तो 0 लिख दीजिए। */
+let bgBr=0,bgCo=0,bgSa=0,bgBl=0;
+const BGC=[
+  {k:'zoom',t:'ज़ूम',min:-70,max:300,st:5,get:()=>Math.round((bgZoom-1)*100),set:v=>{bgZoom=1+v/100},tip:'0 = सामान्य, +50 = डेढ़ गुना बड़ी, -30 = छोटी'},
+  {k:'x',t:'← →',min:-100,max:100,st:1,get:()=>Math.round(bgX*100),set:v=>{bgX=v/100},tip:'0 = बीच में। प्लस = दाएँ, माइनस = बाएँ'},
+  {k:'y',t:'↑ ↓',min:-100,max:100,st:1,get:()=>Math.round(bgY*100),set:v=>{bgY=v/100},tip:'0 = बीच में। प्लस = नीचे, माइनस = ऊपर'},
+  {k:'br',t:'चमक',min:-100,max:100,st:5,get:()=>bgBr,set:v=>{bgBr=v},tip:'0 = असली चमक। माइनस = अँधेरी, प्लस = ज़्यादा चमकदार'},
+  {k:'co',t:'कंट्रास्ट',min:-100,max:100,st:5,get:()=>bgCo,set:v=>{bgCo=v},tip:'0 = असली'},
+  {k:'sa',t:'रंग',min:-100,max:100,st:5,get:()=>bgSa,set:v=>{bgSa=v},tip:'0 = असली रंग। -100 = ब्लैक-एंड-व्हाइट'},
+  {k:'bl',t:'धुंध',min:0,max:20,st:1,get:()=>bgBl,set:v=>{bgBl=v},tip:'0 = साफ़ फोटो। ज़्यादा = धुंधली (अक्षर साफ़ दिखाने में मदद)'}
+];
 function syncBgUI(){
-  const z=bgZoom;
-  for(const [a,b,c] of [['pvZoom','pvX','pvY'],['stZoom','stX','stY']]){
-    $(a).value=z;$(b).value=bgX;$(c).value=bgY;
-  }
-  $('pvZoomV').textContent=Math.round(z*100)+'%';$('stZoomV').textContent=Math.round(z*100)+'%';
+  document.querySelectorAll('[data-bgk]').forEach(el=>{
+    const c=BGC.find(x=>x.k===el.dataset.bgk);if(!c)return;
+    if(document.activeElement!==el)el.value=c.get();
+  });
   $('pvFit').value=bgFit;$('studioFit').value=bgFit;
 }
 function setBgAdj(z,x,y){
-  bgZoom=Math.max(.3,Math.min(4,z));bgX=Math.max(-.8,Math.min(.8,x));bgY=Math.max(-.8,Math.min(.8,y));
+  bgZoom=Math.max(.3,Math.min(4,z));bgX=Math.max(-1,Math.min(1,x));bgY=Math.max(-1,Math.min(1,y));
   syncBgUI();
 }
-['pv','st'].forEach(k=>{
-  $(k+'Zoom').oninput=e=>setBgAdj(+e.target.value,bgX,bgY);
-  $(k+'X').oninput=e=>setBgAdj(bgZoom,+e.target.value,bgY);
-  $(k+'Y').oninput=e=>setBgAdj(bgZoom,bgX,+e.target.value);
-});
-$('pvBgReset').onclick=$('stBgReset').onclick=()=>{setBgAdj(1,0,0);hint('फोटो पहले जैसी हो गई।')};
+function buildBgCtl(box){
+  BGC.forEach(c=>{
+    const lb=document.createElement('label');lb.className='bgc';lb.title=c.tip;
+    lb.innerHTML=`${c.t} <input type="range" data-bgk="${c.k}" min="${c.min}" max="${c.max}" step="${c.st}"> <input type="number" class="nn" data-bgk="${c.k}" min="${c.min}" max="${c.max}" step="1">`;
+    box.appendChild(lb);
+    lb.querySelectorAll('input').forEach(inp=>{
+      const apply=e=>{
+        let v=parseFloat(inp.value);if(!isFinite(v))return;
+        v=Math.max(c.min,Math.min(c.max,v));c.set(v);
+        document.querySelectorAll(`[data-bgk="${c.k}"]`).forEach(o=>{if(o!==e.target)o.value=v});
+      };
+      inp.addEventListener(inp.type==='range'?'input':'change',apply);
+      if(inp.type==='number'){
+        inp.addEventListener('input',e=>{if(inp.value!==''&&inp.value!=='-')apply(e)});
+        inp.addEventListener('blur',()=>syncBgUI());
+        inp.addEventListener('keydown',e=>e.stopPropagation());
+      }
+    });
+  });
+  const b1=document.createElement('button');b1.textContent='📍 जगह रीसेट';b1.title='ज़ूम, ← →, ↑ ↓ सब 0 पर';
+  b1.onclick=()=>{bgZoom=1;bgX=0;bgY=0;syncBgUI();hint('फोटो की जगह और ज़ूम पहले जैसे (0) हो गए।')};
+  const b2=document.createElement('button');b2.textContent='🌿 Natural';b2.title='चमक, कंट्रास्ट, रंग, धुंध सब 0 पर — फोटो असली जैसी';
+  b2.onclick=()=>{bgBr=bgCo=bgSa=bgBl=0;syncBgUI();hint('फोटो अपनी असली (Natural) हालत में आ गई।')};
+  box.append(b1,b2);
+}
+buildBgCtl($('pvBgCtl'));buildBgCtl($('stBgCtl'));
 $('pvFit').onchange=e=>{bgFit=e.target.value;syncBgUI()};
 $('studioFit').addEventListener('change',()=>syncBgUI());
 $('pvSize').oninput=e=>setSize(+e.target.value);
+$('pvSizeN').onchange=e=>setSize(+e.target.value);
+$('stSizeN').onchange=e=>setSize(+e.target.value);
+$('stSizeN').oninput=e=>{const v=+e.target.value;if(v>=20&&v<=150)setSize(v)};
+$('sizeN').onchange=e=>setSize(+e.target.value);
+['pvSizeN','stSizeN','sizeN'].forEach(id=>$(id).addEventListener('keydown',e=>e.stopPropagation()));
 // माउस से फोटो खिसकाना और पहिये से ज़ूम (प्रीव्यू पर)
 let pvDrag=null;
 pv.addEventListener('pointerdown',e=>{
-  if(exporting||bgMode!==2||!bgImg||!(screen===2||previewing))return;
+  if(exporting||bgMode!==2||!bgImg||!(screen===2||previewing)||(previewing&&stPanel==='font'))return;
   const r=pv.getBoundingClientRect();
   pvDrag={x:e.clientX,y:e.clientY,bx:bgX,by:bgY,w:r.width,h:r.height};
   pv.setPointerCapture(e.pointerId);pv.style.cursor='grabbing';
@@ -3206,7 +3348,7 @@ pv.addEventListener('pointermove',e=>{
 pv.addEventListener('pointerup',()=>{pvDrag=null;pv.style.cursor='grab'});
 pv.addEventListener('pointercancel',()=>{pvDrag=null});
 pv.addEventListener('wheel',e=>{
-  if(bgMode!==2||!bgImg||!(screen===2||previewing))return;
+  if(bgMode!==2||!bgImg||!(screen===2||previewing)||(previewing&&stPanel==='font'))return;
   e.preventDefault();setBgAdj(bgZoom*(e.deltaY<0?1.05:1/1.05),bgX,bgY);
 },{passive:false});
 syncBgUI();
@@ -3215,7 +3357,7 @@ syncBgUI();
 function openPreview(){
   if(exporting)return;
   if(!hasAudio||!lines.some(l=>l.rec))return hint('पहले गाना चुनें और लाइनें सेट करें।');
-  show(2);previewing=true;syncStudioCtl();pvC=null;pvEase=false;
+  show(2);previewing=true;syncStudioCtl();openPanel(null);pvC=null;pvEase=false;
   if(!studioPlaceholder){studioPlaceholder=document.createComment('preview position');$('pvWrap').before(studioPlaceholder)}
   $('studioStage').appendChild($('pvWrap'));
   $('studio').classList.add('show');
@@ -3236,6 +3378,7 @@ function closePreview(){
 $('bFull').onclick=openPreview;
 $('pvClose').onclick=closePreview;
 $('studioClose').onclick=closePreview;
+$('studioX').onclick=closePreview;
 $('studioPhoto').onclick=()=>$('fBg').click();
 $('studioFit').onchange=e=>{bgFit=e.target.value};
 $('studioPlay').onclick=()=>{if(audio.paused)audio.play();else audio.pause()};
@@ -3243,12 +3386,13 @@ $('studioBack').onclick=()=>{audio.currentTime=0;audio.play()};
 $('studioSeek').oninput=e=>{audio.currentTime=+e.target.value};
 /* स्टूडियो प्रीव्यू के अंदर से साइज़ / फ़ॉन्ट / स्क्रॉल बदलना (मुख्य कंट्रोल से जुड़े हुए) */
 function syncStudioCtl(){
-  $('stSize').value=$('size').value;$('stSizeV').textContent=$('size').value;
-  $('stFont').value=$('font').value;$('stMode').value=$('previewMode').value;$('stTrans').value=$('transitionTime').value;
+  $('stSize').value=$('size').value;$('stSizeN').value=$('size').value;
+  $('stFont').value=$('font').value;$('stMode').value=$('previewMode').value;$('stTrans').value=$('transitionTime').value;$('stHold').value=$('holdAfter').value;
 }
 function setSize(v){
-  v=Math.max(30,Math.min(90,Math.round(v)));
-  $('size').value=v;$('stSize').value=v;$('stSizeV').textContent=v;
+  if(!isFinite(v))return;
+  v=Math.max(20,Math.min(150,Math.round(v)));
+  $('size').value=v;$('stSize').value=v;$('sizeN').value=v;$('stSizeN').value=v;$('pvSize').value=v;$('pvSizeN').value=v;
   $('size').dispatchEvent(new Event('change'));
 }
 $('stSize').oninput=e=>setSize(+e.target.value);
@@ -3257,6 +3401,9 @@ $('stBig').onclick=()=>setSize(+$('size').value+2);
 $('stFont').onchange=e=>{$('font').value=e.target.value;$('font').dispatchEvent(new Event('change'))};
 $('stMode').onchange=e=>{$('previewMode').value=e.target.value;pvEase=false};
 $('stTrans').onchange=e=>{$('transitionTime').value=e.target.value};
+$('stHold').onchange=e=>{$('holdAfter').value=e.target.value};
+$('stHold').addEventListener('keydown',e=>e.stopPropagation());
+$('holdAfter').addEventListener('keydown',e=>e.stopPropagation());
 document.addEventListener('keydown',e=>{
   if(!previewing||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
   if(e.key==='+'||e.key==='='){e.preventDefault();setSize(+$('size').value+2)}
@@ -3264,6 +3411,42 @@ document.addEventListener('keydown',e=>{
 });
 
 
+
+/* ---------- स्टूडियो के दो पैनल: बैकग्राउंड फोटो / फ़ॉन्ट ---------- */
+let stPanel=null;
+function openPanel(name){
+  stPanel=name;
+  $('stPanelBg').classList.toggle('show',name==='bg');$('stPanelFont').classList.toggle('show',name==='font');
+  $('stTabBg').classList.toggle('sel',name==='bg');$('stTabFont').classList.toggle('sel',name==='font');
+  if(name==='font'){syncStudioCtl();syncPos();fitNote()}
+}
+$('stTabBg').onclick=()=>openPanel(stPanel==='bg'?null:'bg');
+$('stTabFont').onclick=()=>openPanel(stPanel==='font'?null:'font');
+function syncPos(){document.querySelectorAll('[data-pos]').forEach(el=>{if(document.activeElement!==el)el.value=$(el.dataset.pos).value})}
+document.querySelectorAll('[data-pos]').forEach(el=>{
+  el.addEventListener('input',()=>{
+    const v=parseFloat(el.value);if(!isFinite(v))return;
+    const h=$(el.dataset.pos);h.value=Math.max(+el.min,Math.min(+el.max,v));
+    document.querySelectorAll(`[data-pos="${el.dataset.pos}"]`).forEach(o=>{if(o!==el)o.value=h.value});
+  });
+  el.addEventListener('change',()=>{store();syncPos()});
+  el.addEventListener('keydown',e=>e.stopPropagation());
+});
+$('stPosReset').onclick=()=>{$('posY1').value=36;$('posY2').value=66;$('posX').value=0;store();syncPos()};
+// सबसे लंबी लाइन जिस साइज़ पर स्क्रीन की चौड़ाई भर दे
+function fitSize(){
+  const c=document.createElement('canvas').getContext('2d');
+  const each=lines.map(l=>{c.font=`bold 100px ${famOf(l)}`;return .92*1280*100/(c.measureText(l.text).width*1.4)});
+  return Math.floor(Math.max(20,Math.min(150,...each)));
+}
+function fitNote(){
+  if(!lines.length)return;
+  const m=fitSize();
+  $('stFitNote').textContent=`सबसे लंबी लाइन ${m} नंबर पर पूरी चौड़ाई में फिट होती है। इससे बड़ा करने पर लंबी लाइनें वहीं रुक जाती हैं, सिर्फ़ छोटी लाइनें बड़ी होती हैं।`;
+}
+$('stFit').onclick=()=>{setSize(fitSize());fitNote()};
+$('stFont').addEventListener('change',fitNote);
+$('stColors').onclick=()=>openFontDlg();
 
 /* ---------- कीबोर्ड ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});
@@ -3306,7 +3489,7 @@ function frame(){
   }
   $('bPlay').textContent=audio.paused?'▶':'❚❚';
   $('clock').textContent=t.toFixed(2);
-  if($('pvSize').value!==$('size').value){$('pvSize').value=$('size').value;$('pvSizeV').textContent=$('size').value}
+  if($('pvSize').value!==$('size').value){const v=$('size').value;$('pvSize').value=v;$('sizeN').value=v;if(document.activeElement!==$('pvSizeN'))$('pvSizeN').value=v;if(document.activeElement!==$('stSizeN'))$('stSizeN').value=v}
   $('scroll').value=view;
   $('clock1').textContent=t.toFixed(2);$('seek').value=t;
   $('bPlay1').textContent=audio.paused?'▶':'❚❚';
@@ -3339,7 +3522,7 @@ $('bPrevWork').onclick=async()=>{
     const a=await idb('readonly',s=>s.get('audio'));
     if(a&&(!name||a.name===name))await useAudio(a);
     else if(name!==audioName){audio.removeAttribute('src');audio.load();hasAudio=false;peaks=[];audioName=name}
-    chosen=null;ri=firstUnset();store();info();render();
+    chosen=null;ri=firstUnset();store();select(0,true);
     $('bPrevWork').style.display='none';
     hint(hasAudio?'पिछला काम वापस आ गया।':'पिछला काम आ गया। अब वही गाना चुनें: '+name);
   }catch(e){hint('पिछला काम नहीं खुल सका।')}
@@ -3352,9 +3535,11 @@ const COLOR_IDS=['c0','c1','c2','c3','c4','c5','c6','c7'];   // c6/c7 = बा�
 // क्रम: [पहले: अक्षर, बॉर्डर, परछाईं, बाहरी] + [बाद: अक्षर, बॉर्डर, परछाईं, बाहरी]
 const fromSem=a=>[a[0],a[1],a[2],a[4],a[5],a[6],a[3],a[7]];
 const BUILTIN=[
- ['डिफ़ॉल्ट (पीला-गुलाबी)','#ffff00','#ff7ec4','#ff0a78','#1e7bff','#ffffff','#ffff00','#00ff55','#ffff00'],
- ['पीला-मैजेंटा','#ffee00','#ff00ff','#7a00ff','#3a86ff','#ffffff','#ff00ff','#00e5ff','#ffff00'],
- ['पीला-हरा किनारा','#ffff00','#00b386','#ff0a78','#1e7bff','#ffffff','#00ff55','#ff0a78','#00b386'],
+ ['1. डिफ़ॉल्ट','#ffff00','#ff80c0','#ff0080','#0a7cff','#ffffff','#ffff00','#00ff55','#ffff00'],
+ ['2. सफ़ेद-मैजेंटा','#ffffff','#ff00ff','#4fa8ff','#0000ff','#ffff00','#ff00ff','#4fa8ff','#0000ff'],
+ ['3. पीला-हरा','#ffff00','#008040','#ff0080','#0a7cff','#ffffff','#008040','#ff0080','#0a7cff'],
+ ['4. सफ़ेद-मैजेंटा-हरा','#ffffff','#ff00ff','#4fa8ff','#0000ff','#ffff00','#008040','#ff0080','#0a7cff'],
+ ['5. पीला-गुलाबी-नीला','#ffff00','#ff80c0','#ff0080','#0a7cff','#ffffff','#1e7bff','#001f5c','#ffffff'],
  ['सफ़ेद-काला','#ffffff','#000000','#000000','#000000','#ffe600','#000000','#000000','#000000'],
  ['सफ़ेद-लाल','#ffffff','#e60000','#7a0000','#ff9a00','#ffee00','#e60000','#7a0000','#ffffff'],
  ['सुनहरा','#ffd54a','#b8860b','#3b2a00','#ffffff','#ffffff','#ffd54a','#b8860b','#3b2a00'],
@@ -3366,7 +3551,7 @@ const BUILTIN=[
  ['पीला-काला','#ffee00','#000000','#000000','#000000','#00ff55','#000000','#000000','#000000'],
  ['आसमानी','#e6ffff','#00bcd4','#006064','#ffffff','#ffee00','#00bcd4','#006064','#ffffff'],
  ['लाल-पीला','#ffee00','#ff0000','#7a0000','#ffffff','#ffffff','#ff0000','#7a0000','#ffee00']
-].map(a=>({n:a[0],c:fromSem(a.slice(1))}));
+].map((a,i)=>({n:a[0],c:fromSem(a.slice(1)),solo:i<5}));
 const FONT_CANDIDATES=['Mangal','Nirmala UI','Aparajita','Kokila','Utsaah','Sanskrit Text','Noto Sans Devanagari','Noto Serif Devanagari','Segoe UI','Arial','Arial Unicode MS','Tahoma','Verdana','Times New Roman','Georgia','Calibri','Cambria','Candara','Trebuchet MS','Gautami','Lohit Devanagari','Gargi','Sahadeva','Kalam','Devanagari Sangam MN','Kohinoor Devanagari'];
 const _fc=document.createElement('canvas').getContext('2d');
 function fontInstalled(name){
@@ -3412,14 +3597,17 @@ function fdPreview(){
   part(0,cut,true);part(cut,W,false);
   c.restore();
 }
-function thumb(cols){
+function thumb(cols,font,solo){
   const cv=document.createElement('canvas');cv.width=72;cv.height=62;const c=cv.getContext('2d');
   c.fillStyle='#02161b';c.fillRect(0,0,72,62);c.textBaseline='middle';
-  c.font='bold 40px "'+$('font').value+'","Nirmala UI","Noto Sans Devanagari",sans-serif';
+  c.font='bold 40px "'+(font||$('font').value)+'","Nirmala UI","Noto Sans Devanagari",sans-serif';
   const x=(72-c.measureText('अ').width)/2,y=31;
   const P0=[cols[0],cols[1],cols[2],cols[6]],P1=[cols[3],cols[4],cols[5],cols[7]];
+  if(solo)styled(c,'अ',x,y,40,false,P0);
+  else{
   c.save();c.beginPath();c.rect(0,0,36,62);c.clip();styled(c,'अ',x,y,40,true,P1);c.restore();
   c.save();c.beginPath();c.rect(36,0,36,62);c.clip();styled(c,'अ',x,y,40,false,P0);c.restore();
+  }
   return cv;
 }
 function syncDlg(){
@@ -3428,18 +3616,44 @@ function syncDlg(){
 }
 function fireChange(id){$(id).dispatchEvent(new Event('change'))}
 function setFont(n){ensureFontOption(n);$('font').value=n;fireChange('font')}
+let applyingPreset=false;
 function applyPreset(cols,extra){
+  applyingPreset=true;if(lines[cur])delete lines[cur].colors;
   COLOR_IDS.forEach((id,i)=>{$(id).value=cols[i]});
   if(extra&&extra.f)setFont(extra.f);
   if(extra&&extra.s){$('size').value=extra.s;fireChange('size')}
-  fireChange('c0');
+  fireChange('c0');applyingPreset=false;
   syncDlg();buildFontList();fdPreview();
+}
+/* ---------- स्टाइल को माउस से खींचकर अपना क्रम बनाना (याद रहता है) ---------- */
+const ORDER_KEY='karaoke-style-order-v2';
+const styleKey=p=>JSON.stringify([p.n,p.c]);
+function styleList(){
+  const all=[...BUILTIN.slice(0,5),...readPresets().map((p,idx)=>({...p,idx})),...BUILTIN.slice(5)];
+  let order=[];try{order=JSON.parse(localStorage.getItem(ORDER_KEY))||[]}catch(e){}
+  const rank=p=>order.indexOf(styleKey(p));   // नया सेव किया स्टाइल (-1) सबसे ऊपर
+  return all.sort((a,b)=>rank(a)-rank(b));
+}
+function dragSort(d,p,redraw){
+  d.draggable=true;d.title=p.n+' — खींचकर जगह बदलें';
+  d.ondragstart=e=>{e.dataTransfer.setData('text/x-style',styleKey(p));e.dataTransfer.effectAllowed='move';d.classList.add('drag')};
+  d.ondragend=()=>d.classList.remove('drag');
+  d.ondragover=e=>{if(e.dataTransfer.types.includes('text/x-style')){e.preventDefault();d.classList.add('over')}};
+  d.ondragleave=e=>{if(!d.contains(e.relatedTarget))d.classList.remove('over')};
+  d.ondrop=e=>{
+    e.preventDefault();e.stopPropagation();d.classList.remove('over');
+    const keys=styleList().map(styleKey),from=keys.indexOf(e.dataTransfer.getData('text/x-style')),to=keys.indexOf(styleKey(p));
+    if(from<0||to<0||from===to)return;
+    keys.splice(to,0,keys.splice(from,1)[0]);
+    try{localStorage.setItem(ORDER_KEY,JSON.stringify(keys))}catch(err){hint('क्रम सेव नहीं हो सका।')}
+    redraw();
+  };
 }
 function buildGrid(){
   const g=$('fdGrid');g.innerHTML='';
   const add=(name,cols,extra,idx)=>{
     const d=document.createElement('div');d.className='fdTh'+(idx!==undefined?' mine':'');d.title=name;
-    d.appendChild(thumb(cols));
+    d.appendChild(thumb(cols,null,extra===undefined&&BUILTIN.slice(0,5).some(q=>q.c===cols)));
     const sm=document.createElement('small');sm.textContent=name;d.appendChild(sm);
     d.onclick=()=>applyPreset(cols,extra);
     if(idx!==undefined){
@@ -3449,8 +3663,7 @@ function buildGrid(){
     }
     g.appendChild(d);
   };
-  readPresets().forEach((p,i)=>add(p.n,p.c,p,i));
-  BUILTIN.forEach(p=>add(p.n,p.c));
+  styleList().forEach(p=>{add(p.n,p.c,p.idx!==undefined?p:undefined,p.idx);dragSort(g.lastChild,p,buildGrid)});
 }
 function buildFontList(){
   const box=$('fdFonts');const keep=box.scrollTop;box.innerHTML='';
@@ -3470,7 +3683,12 @@ function buildFontList(){
 }
 function openFontDlg(){syncDlg();buildGrid();buildFontList();fdPreview();$('fontDlg').style.display='flex'}
 function closeFontDlg(){$('fontDlg').style.display='none';store()}
-$('bFontOpt').onclick=openFontDlg;
+$('bFontOpt').onclick=()=>{
+  if(!hasAudio||!lines.some(l=>l.rec))return openFontDlg();   // प्रीव्यू के लिए गाना और लाइनें चाहिए
+  const i=cur;openPreview();audio.pause();
+  if(lines[i]&&lines[i].rec)audio.currentTime=lStart(lines[i])+Math.min(1,(lEnd(lines[i])-lStart(lines[i]))/2);
+  openPanel('font');
+};
 $('fdX').onclick=$('fdOk').onclick=closeFontDlg;
 COLOR_IDS.forEach(id=>{
   const d=$('d'+id);
@@ -3497,7 +3715,49 @@ $('fdFile').onchange=async e=>{
   if(last){persistFonts();setFont(last);buildFontList();buildGrid();fdPreview();hint('फ़ॉन्ट जुड़ गया और हमेशा के लिए याद रहेगा: '+last)}
 };
 
-loadSavedFonts();
+/* ---------- एक लाइन का फ़ॉन्ट और स्टाइल बॉक्स ---------- */
+const lineBox=document.createElement('div');lineBox.id='lineBox';
+lineBox.innerHTML='<select></select><div id="lineGrid"></div><button data-a="reset">↺ मुख्य स्टाइल जैसा करें</button>';
+document.body.appendChild(lineBox);
+let boxLine=null;
+const closeLineBox=()=>{lineBox.style.display='none';boxLine=null};
+function changeLine(fn){
+  const l=boxLine;if(!l||!lines.includes(l))return closeLineBox();
+  push();fn(l);closeLineBox();store();hint('सिर्फ़ इस लाइन का फ़ॉन्ट/स्टाइल बदला: '+l.text+'  (Ctrl+Z = वापस)');
+}
+function openLineBox(btn,i){
+  const l=lines[i];if(!l||hold||tap)return;
+  pick(i);boxLine=l;
+  const sel=lineBox.querySelector('select'),list=allFonts();
+  if(l.font&&!list.includes(l.font))list.push(l.font);
+  sel.innerHTML='<option value="">फ़ॉन्ट: मुख्य फ़ॉन्ट</option>'+list.map(n=>`<option value="${escA(n)}">${esc(n)}</option>`).join('');
+  sel.value=l.font||'';
+  const g=$('lineGrid');
+  const fill=()=>{g.innerHTML='';
+  styleList().forEach(p=>{
+    const d=document.createElement('div');d.className='fdTh';d.title=p.n;
+    d.appendChild(thumb(p.c,p.f||l.font,p.solo));
+    const sm=document.createElement('small');sm.textContent=p.n;d.appendChild(sm);
+    d.onclick=()=>changeLine(x=>{x.colors=[...p.c];if(p.f){ensureFontOption(p.f);x.font=p.f}});
+    g.appendChild(d);dragSort(d,p,fill);
+  });};
+  fill();
+  lineBox.style.display='flex';
+  const r=$('rows').querySelector(`tr[data-i="${i}"] .lineFont`).getBoundingClientRect();
+  lineBox.style.height=Math.min(440,innerHeight-12)+'px';
+  lineBox.style.left=Math.max(6,Math.min(r.left,innerWidth-lineBox.offsetWidth-6))+'px';
+  lineBox.style.top=Math.max(6,Math.min(r.bottom+4,innerHeight-lineBox.offsetHeight-6))+'px';
+}
+lineBox.querySelector('select').onchange=e=>{const v=e.target.value;changeLine(l=>{if(v)l.font=v;else delete l.font})};
+lineBox.querySelector('[data-a=reset]').onclick=()=>changeLine(l=>{delete l.font;delete l.colors});
+addEventListener('mousedown',e=>{if(!lineBox.contains(e.target))closeLineBox()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeLineBox()},true);
+/* चालू लाइन का अपना स्टाइल हो तो नीचे वाले रंग-बॉक्स का बदलाव उस पर भी लगे */
+COLOR_IDS.forEach((id,i)=>['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{
+  const l=lines[cur];if(!l||!l.colors||applyingPreset)return;
+  l.colors[i]=$(id).value;if(ev==='change')store();
+})));
+loadSavedFonts().then(()=>render());
 frame();
 </script>
 </body>
