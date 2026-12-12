@@ -17,6 +17,16 @@ button:hover,.btn:hover{background:#15404a}
 button.on{background:#c62828;border-color:#ff8a80}
 input[type=file]{display:none}
 #pvWrap{flex:0 0 42%;min-height:180px;margin:0 10px;border:1px solid #244;background:#000;display:flex;justify-content:center}
+#step2 #pvWrap{flex:0 0 26%;min-height:120px}
+#step2.show{overflow-y:auto;overflow-x:hidden}
+#step2>.bar:last-child{position:sticky;bottom:0;z-index:3;background:#02161b;border-top:1px solid #0a5a66}
+
+#ctx{position:fixed;z-index:9;display:none;background:#0b252c;border:1px solid #3a6670;box-shadow:0 4px 14px #000a;min-width:230px;padding:3px 0}
+#ctx div{padding:7px 14px;cursor:pointer;color:#eee;white-space:nowrap}
+#ctx div:hover{background:#15404a}
+#ctx hr{border:0;border-top:1px solid #244;margin:3px 0}
+#rows td.txt input{width:100%;background:#000;color:#fff;border:1px solid #c5c98f;padding:3px 5px;font:inherit;font-size:16px;user-select:text}
+#lineNo{background:#c5c98f;color:#000;font-weight:bold;padding:4px 12px;border-radius:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
 #previewOpts{flex-wrap:wrap;gap:10px}
 #previewOpts label{display:flex;align-items:center;gap:5px;color:#c9d3d5}
 #leadTime{width:74px;background:#000;color:#fff;border:1px solid #2b4a52;padding:4px}
@@ -43,7 +53,7 @@ input[type=file]{display:none}
 @media(max-width:700px){.studioTop b{flex:1 0 100%}.studioBottom span:last-child{flex:1 0 100%}}
 
 #pv{height:100%;width:100%;display:block;object-fit:contain;background:#000}
-#tlWrap{flex:1;min-height:180px;margin:0 10px;border:1px solid #244;position:relative}
+#tlWrap{flex:1;min-height:190px;margin:0 10px;border:1px solid #244;position:relative}
 #tl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 #scroll{margin:0 10px;width:calc(100% - 20px);accent-color:#c5c98f}
 .sp{flex:1}
@@ -158,10 +168,20 @@ input[type=color]{width:28px;height:24px;border:0;background:none;vertical-align
 
 <section class="view" id="step2">
 <div id="pvWrap"><canvas id="pv" width="1280" height="720" style="object-fit:cover"></canvas></div>
+<div class="bar" id="pvAdj">
+  <label>अक्षर साइज़ <input type="range" id="pvSize" min="30" max="90" step="1" value="56" style="width:110px;accent-color:#c5c98f"> <b id="pvSizeV" style="color:#c5c98f;min-width:22px">56</b></label>
+  <span style="color:#456">|</span>
+  <label>फोटो ज़ूम <input type="range" id="pvZoom" min="0.3" max="4" step="0.01" value="1" style="width:110px;accent-color:#c5c98f"> <b id="pvZoomV" style="color:#c5c98f;min-width:40px">100%</b></label>
+  <label>← → <input type="range" id="pvX" min="-0.8" max="0.8" step="0.005" value="0" style="width:90px;accent-color:#c5c98f"></label>
+  <label>↑ ↓ <input type="range" id="pvY" min="-0.8" max="0.8" step="0.005" value="0" style="width:90px;accent-color:#c5c98f"></label>
+  <select id="pvFit" title="फोटो का आकार"><option value="cover">फोटो पूरी स्क्रीन भरे</option><option value="contain">फोटो पूरी दिखाई दे</option></select>
+  <button id="pvBgReset" title="प्रीव्यू पर माउस से खींचें = फोटो खिसके, माउस का पहिया = ज़ूम">फोटो रीसेट</button>
+</div>
 <div class="bar" id="previewOpts">
   <label>स्क्रॉल प्रीव्यू
     <select id="previewMode">
       <option value="two" selected>दो लाइनें (अगली लाइन पहले दिखे)</option>
+      <option value="three">तीन लाइनें (ऊपर की धीरे-धीरे मिटे, नीचे नई आए)</option>
       <option value="all">पूरा गीत (ऑटो स्क्रॉल)</option>
     </select>
   </label>
@@ -177,17 +197,19 @@ input[type=color]{width:28px;height:24px;border:0;background:none;vertical-align
       <option value="1.2">बहुत धीमा</option>
     </select>
   </label>
-  <span style="color:#8ca3a8">ऊपर वाला प्रीव्यू वीडियो जैसा ही दिखेगा।</span>
 </div>
 <div class="bar">
   <select id="fx"><option value="1">Karaoke Effect Show</option><option value="0">Karaoke Effect Hide</option></select>
-  <select id="speed"><option value="0.5">Speed x0.5</option><option value="0.75">Speed x0.75</option><option value="1" selected>Speed x1.0 Normal</option></select>
+  <select id="speed" title="गाने की गति"><option value="0.25">Speed x0.25</option><option value="0.5">Speed x0.5</option><option value="0.75">Speed x0.75</option><option value="1" selected>Speed x1.0 Normal</option><option value="1.25">Speed x1.25</option><option value="1.5">Speed x1.5</option><option value="2">Speed x2.0</option></select>
+  <label title="गाने की गति: -25 = 25% धीमा, +20 = 20% तेज़ (0 = सामान्य)" style="white-space:nowrap">गति <input type="number" id="spd2" min="-75" max="100" step="5" value="0" style="width:70px;background:#000;color:#fff;border:1px solid #2b4a52;padding:4px"> %</label>
+  <button id="bSlow" title="5% धीमा">−</button><button id="bFast" title="5% तेज़">+</button>
   <button id="bUndo" title="Ctrl+Z">↶</button><button id="bRedo" title="Ctrl+Y">↷</button>
   <button id="bOut">⊖</button><button id="bIn">⊕</button>
   <span class="sp"></span>
-  <button id="bPrev" title="पिछली लाइन">⏮</button><button id="bBack" title="1 सेकंड पीछे">❮</button>
+  <span id="lineNo" title="अभी यही लाइन ठीक हो रही है">लाइन 000 / 000</span>
+  <button id="bFirst" title="सीधे पहली लाइन पर जाएँ">⏮⏮ पहली</button><button id="bPrev" title="पिछली लाइन">⏮</button><button id="bBack" title="1 सेकंड पीछे">❮</button>
   <button id="bPlay" style="min-width:60px">▶</button>
-  <button id="bFwd" title="1 सेकंड आगे">❯</button><button id="bNext" title="अगली लाइन">⏭</button>
+  <button id="bFwd" title="1 सेकंड आगे">❯</button><button id="bNext" title="अगली लाइन">⏭</button><button id="bLast" title="सीधे आख़िरी लाइन पर जाएँ">आख़िरी ⏭⏭</button>
   <span class="sp"></span>
   <span id="clock">0.00</span>
   🔊 <input type="range" id="vol" min="0" max="1" step="0.05" value="1" style="width:100px;accent-color:#6c3">
@@ -222,11 +244,19 @@ input[type=color]{width:28px;height:24px;border:0;background:none;vertical-align
     <select id="stFont" title="फ़ॉन्ट"><option>Mangal</option><option>Nirmala UI</option><option>Aparajita</option><option>Kokila</option><option>Utsaah</option></select>
     <select id="stMode" title="स्क्रॉल का तरीका">
       <option value="two">दो लाइनें</option>
+      <option value="three">तीन लाइनें (ऊपर मिटे, नीचे नई आए)</option>
       <option value="all">पूरा गीत (ऑटो स्क्रॉल)</option>
     </select>
     <select id="stTrans" title="स्क्रॉल की गति">
       <option value="0.25">तेज़</option><option value="0.5">स्मूद</option><option value="0.8">धीमा</option><option value="1.2">बहुत धीमा</option>
     </select>
+    <span class="stGrp" title="फोटो ज़ूम / जगह (प्रीव्यू पर माउस से खींचकर भी खिसका सकते हैं, पहिये से ज़ूम)">
+      फोटो ज़ूम <input type="range" id="stZoom" min="0.3" max="4" step="0.01" value="1">
+      <span id="stZoomV" style="min-width:40px;color:#c5c98f">100%</span>
+      ← → <input type="range" id="stX" min="-0.8" max="0.8" step="0.005" value="0">
+      ↑ ↓ <input type="range" id="stY" min="-0.8" max="0.8" step="0.005" value="0">
+      <button id="stBgReset">रीसेट</button>
+    </span>
     <button id="studioPhoto">＋ बैकग्राउंड फोटो</button>
     <select id="studioFit" title="फोटो का आकार">
       <option value="cover">फोटो पूरी स्क्रीन भरे</option>
@@ -2239,6 +2269,12 @@ function idb(mode,fn){
 function step(from,to){if(!from.length||tap)return;to.push(snap());lines=JSON.parse(from.pop());ri=lines.findIndex(l=>!l.rec);if(ri<0)ri=lines.length;cur=Math.min(cur,Math.max(0,lines.length-1));ri=Math.min(ri,lines.length);store();info()}
 function info(){
   const l=lines[cur];
+  const N=lines.length,pad=v=>String(v).padStart(3,'0');
+  $('lineNo').textContent='लाइन '+pad(l?cur+1:0)+' / '+pad(N);
+  $('bPrev').title=cur>0?'पिछली लाइन → '+pad(cur)+' पर जाएँ':'यह पहली लाइन है';
+  $('bNext').title=cur<N-1?'अगली लाइन → '+pad(cur+2)+' पर जाएँ':'यह आख़िरी लाइन है';
+  $('bFirst').title='सीधे पहली लाइन (001) पर जाएँ';
+  $('bLast').title='सीधे आख़िरी लाइन ('+pad(N)+') पर जाएँ';
   $('num').textContent=String(l?cur+1:0).padStart(3,'0')+' / '+String(lines.length).padStart(3,'0');
   if(!l){$('readout').textContent='पहले गाना चुनें, फिर बोल डालें';return}
   let s='';
@@ -2315,7 +2351,7 @@ let shown=-1;
 function render(){
   $('rows').innerHTML=lines.map((l,i)=>l.rec?`<tr data-i="${i}" class="${i===(chosen??cur)?'sel':''}"><td>☑ ${String(i+1).padStart(3,'0')}</td>
     <td><input type="number" step="0.1" min="0" data-k="s" value="${lStart(l).toFixed(2)}"></td>
-    <td><input type="number" step="0.1" min="0" data-k="e" value="${lEnd(l).toFixed(2)}"></td><td>${esc(l.text)}</td></tr>`:'').join('');
+    <td><input type="number" step="0.1" min="0" data-k="e" value="${lEnd(l).toFixed(2)}"></td><td class="txt">${esc(l.text)}</td></tr>`:'').join('');
   const n=lines.filter(l=>!l.rec).length;
   $('left_count').textContent=lines.length?(n?`${lines.length-n} लाइन हो गईं, ${n} बाकी`:'सभी लाइनें सेट हो गईं ✓'):'';
   shown=-1;
@@ -2351,6 +2387,76 @@ $('rows').onchange=e=>{
   else{const a=lStart(l),k=(Math.max(a+.3,v)-a)/(lEnd(l)-a);l.units.forEach(u=>{u.s=r2(a+(u.s-a)*k);u.e=r2(a+(u.e-a)*k)})}
   store();info();
 };
+
+/* ---------- राइट-क्लिक मेन्यू: खाली लाइन जोड़ना / बोल बदलना ---------- */
+const BLANK='…';
+(function(){
+  const m=document.createElement('div');m.id='ctx';
+  m.innerHTML='<div data-a="up">⬆ ऊपर खाली लाइन जोड़ें</div><div data-a="down">⬇ नीचे खाली लाइन जोड़ें</div><hr><div data-a="edit">✏ इस लाइन के बोल बदलें</div><hr><div data-a="del">🗑 यह लाइन मिटाएँ</div>';
+  document.body.appendChild(m);
+  let at=-1;
+  const hide=()=>{m.style.display='none'};
+  function open(e,i){
+    e.preventDefault();
+    if(hold||tap)return hint('पहले रिकॉर्डिंग रोकें।');
+    at=i;
+    m.style.display='block';
+    m.style.left=Math.min(e.clientX,innerWidth-m.offsetWidth-6)+'px';
+    m.style.top=Math.min(e.clientY,innerHeight-m.offsetHeight-6)+'px';
+  }
+  $('rows').addEventListener('contextmenu',e=>{const tr=e.target.closest('tr');if(tr)open(e,+tr.dataset.i)});
+  $('prompter').addEventListener('contextmenu',e=>{const d=e.target.closest('[data-i]');if(d&&lines[+d.dataset.i].rec)open(e,+d.dataset.i)});
+  addEventListener('click',hide);addEventListener('scroll',hide,true);addEventListener('blur',hide);
+  addEventListener('keydown',e=>{if(e.key==='Escape')hide()},true);
+  m.onclick=e=>{
+    const a=e.target.dataset.a;hide();if(!a||at<0)return;
+    if(a==='up'||a==='down')addBlank(at,a==='up');
+    else if(a==='edit')editText(at);
+    else if(a==='del'){pick(at);removeLine()}
+  };
+})();
+function addBlank(i,above){
+  const l=lines[i];if(!l)return;
+  push();
+  let s,e;
+  if(above){
+    const p=lines[i-1],gs=p&&p.rec?lEnd(p):0,ge=lStart(l);
+    if(ge-gs>=.5){e=ge;s=Math.max(gs,ge-3)}else{e=ge;s=Math.max(0,ge-.5)}
+  }else{
+    const n=lines[i+1],ge=n&&n.rec?lStart(n):Infinity,gs=lEnd(l);
+    if(ge-gs>=.5){s=gs;e=Math.min(ge,gs+3)}else{s=gs;e=gs+.5}
+  }
+  const nl={text:BLANK,rec:true,units:spread(BLANK,r2(s),r2(e))};
+  const k=above?i:i+1;
+  lines.splice(k,0,nl);
+  ri=firstUnset();cur=chosen=k;
+  store();info();
+  hint('खाली लाइन जुड़ गई। अब उसमें बोल लिखकर Enter दबाएँ। (Esc = रद्द, Ctrl+Z = वापस)');
+  setTimeout(()=>editText(k),30);
+}
+function editText(i){
+  const l=lines[i];if(!l)return;
+  if(screen!==1)show(1);
+  const tr=$('rows').querySelector(`tr[data-i="${i}"]`);if(!tr)return;
+  const td=tr.querySelector('td.txt');
+  const old=l.text;
+  td.innerHTML='<input type="text" spellcheck="false">';
+  const inp=td.firstChild;inp.value=old===BLANK?'':old;
+  inp.focus();inp.select();
+  let done=false;
+  const fin=ok=>{
+    if(done)return;done=true;
+    const v=inp.value.trim().replace(/\s+/g,' ');
+    if(ok&&v&&v!==old){
+      push();
+      l.text=v;l.units=spread(v,lStart(l),lEnd(l));delete l.split;delete l.open;
+      store();info();hint('बोल बदल गए। ज़रूरत हो तो Fine Adjustment में समय ठीक करें।');
+    }else render();
+  };
+  inp.onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')fin(true);else if(e.key==='Escape')fin(false)};
+  inp.onblur=()=>fin(true);
+  inp.onclick=e=>e.stopPropagation();
+}
 function shift(l,d){delete l.open;l.units.forEach(u=>{u.s=r2(Math.max(0,u.s+d));u.e=r2(Math.max(0,u.e+d))})}
 const canRec=()=>screen===1&&!audio.paused&&ri<lines.length&&!exporting;
 function nextHint(){
@@ -2409,6 +2515,7 @@ function show(n){
   $('step1').classList.toggle('show',n===1);$('step2').classList.toggle('show',n===2);
   $('tab1').classList.toggle('sel',n===1);$('tab2').classList.toggle('sel',n===2);
   $('screenName').textContent=n===1?'Lyric Maker':'Fine Adjustment';
+  if(typeof syncSpeedUI==='function')syncSpeedUI();
   if(n===2&&lines[cur])select(cur,audio.paused&&lines[cur].rec);else render();
 }
 $('tab1').onclick=()=>{audio.pause();show(1)};$('tab2').onclick=()=>{audio.pause();show(2)};
@@ -2439,6 +2546,8 @@ $('bPlay').onclick=()=>{$('bPlay').blur();toggle()};
 $('bBack').onclick=()=>audio.currentTime=Math.max(0,now()-1);
 $('bFwd').onclick=()=>audio.currentTime=now()+1;
 $('bPrev').onclick=()=>select(cur-1,true);
+$('bFirst').onclick=()=>select(0,true);
+$('bLast').onclick=()=>select(lines.length-1,true);
 $('bNext').onclick=()=>select(cur+1,true);
 $('vol').oninput=e=>audio.volume=+e.target.value;
 
@@ -2451,6 +2560,24 @@ $('spd1').oninput=e=>{
 $('spd1').onchange=e=>{let v=parseFloat(e.target.value);if(!isFinite(v))v=0;e.target.value=Math.max(-75,Math.min(100,v));audio.playbackRate=1+(+e.target.value)/100};
 audio.addEventListener('ratechange',()=>{if(document.activeElement!==$('spd1'))$('spd1').value=+((audio.playbackRate-1)*100).toFixed(1)});
 $('speed').onchange=e=>{audio.playbackRate=+e.target.value;e.target.blur()};
+/* Fine Adjustment में गति: क्रम-1 की गति यहाँ भी दिखे और यहीं से बदली भी जा सके */
+function syncSpeedUI(){
+  const r=audio.playbackRate||1,sel=$('speed');
+  if(document.activeElement!==$('spd2'))$('spd2').value=+((r-1)*100).toFixed(1);
+  const hit=[...sel.options].find(o=>o.id!=='speedCustom'&&Math.abs(+o.value-r)<.005);
+  const old=$('speedCustom');
+  if(hit){if(old)old.remove();sel.value=hit.value}
+  else{
+    const o=old||Object.assign(document.createElement('option'),{id:'speedCustom'});
+    o.value=r;o.textContent='Speed x'+r.toFixed(2);if(!old)sel.appendChild(o);sel.value=o.value;
+  }
+}
+const setRate=pct=>{pct=Math.max(-75,Math.min(100,isFinite(pct)?pct:0));audio.playbackRate=1+pct/100};
+$('spd2').onchange=e=>setRate(parseFloat(e.target.value));
+$('bSlow').onclick=()=>setRate(Math.round((audio.playbackRate-1)*100/5)*5-5);
+$('bFast').onclick=()=>setRate(Math.round((audio.playbackRate-1)*100/5)*5+5);
+audio.addEventListener('ratechange',syncSpeedUI);
+syncSpeedUI();
 async function useAudio(f){
   audio.src=URL.createObjectURL(f);audio.playbackRate=+$('speed').value;hasAudio=true;peaks=[];audioName=f.name;
   hint('गाना लोड हो गया: '+f.name);
@@ -2508,12 +2635,14 @@ function drawLine(l,t,y){
   pc.restore();
 }
 let pvC=null,pvEase=false,pvT=0,pvPrev=0;
+let bgZoom=1,bgX=0,bgY=0;
 function drawPreview(t){
   const W=pv.width,H=pv.height;
   pc.fillStyle=bgMode===1?'#00ff00':'#000';pc.fillRect(0,0,W,H);
   if(bgMode===2&&bgImg){
     const k=bgFit==='contain'?Math.min(W/bgImg.width,H/bgImg.height):Math.max(W/bgImg.width,H/bgImg.height);
-    pc.drawImage(bgImg,(W-bgImg.width*k)/2,(H-bgImg.height*k)/2,bgImg.width*k,bgImg.height*k);
+    const bw=bgImg.width*k*bgZoom,bh=bgImg.height*k*bgZoom;
+    pc.drawImage(bgImg,W/2+bgX*W-bw/2,H/2+bgY*H-bh/2,bw,bh);
   }
   const recorded=lines.map((l,i)=>({l,i})).filter(x=>x.l.rec||(!(exporting||previewing)&&x.i===cur)).sort((a,b)=>lStart(a.l)-lStart(b.l));
   if(!recorded.length)return;
@@ -2582,6 +2711,34 @@ function drawPreview(t){
     return;
   }
 
+  if(mode==='three'){
+    // तीन-लाइन मोड: एक समय में 2 लाइनें दिखती हैं। जब बीच वाली लाइन गाई जा रही हो और पूरी होने से
+    // पहले (लीड टाइम पर) ऊपर वाली लाइन धीरे-धीरे मिटती है और उसी समय नीचे तीसरी लाइन उभरने लगती है।
+    const sp=Math.max(H*.2,fs*1.5),n=recorded.length;
+    const F=m=>{
+      const a=lStart(recorded[m].l),b=lEnd(recorded[m].l);
+      return Math.max(a+(b-a)*.4,b-lead);   // लाइन के आधे के बाद ही बदलाव शुरू
+    };
+    recorded.forEach((item,k)=>{
+      const rel=k-c;
+      if(rel<-1.6||rel>2.2)return;
+      let alpha=1;
+      if(k>=2)alpha*=clamp01((t-F(k-1))/trans);        // नीचे नई लाइन उभरे
+      if(k+1<n)alpha*=1-clamp01((t-F(k+1))/trans);     // ऊपर की लाइन मिटे
+      if(alpha<=.003)return;
+      const y=H*.5+rel*sp;
+      pc.save();pc.globalAlpha=alpha;
+      if(rel>0){
+        pc.save();pc.globalAlpha=alpha*clamp01(rel);
+        pc.fillStyle='#073b49';pc.fillRect(W*.04,y-sp*.42,W*.92,sp*.84);
+        pc.restore();
+      }
+      drawLine(item.l,k===curK?localT:t,y);
+      pc.restore();
+    });
+    return;
+  }
+
   // दो-पंक्ति मोड: अगली लाइन पहले फेड-इन होती है, फिर ऊपर की जगह तक सरकती है।
   const y1=H*.42,y2=H*.70;
   recorded.forEach((item,k)=>{
@@ -2607,6 +2764,7 @@ function drawPreview(t){
 
 /* ---------- टाइमलाइन ---------- */
 const X=t=>(t-view)*pps, T=x=>view+x/pps;
+const TL_TOP=94;   // शब्दों वाली पट्टी पहले 108 पर थी, अब ऊपर है ताकि नीचे कटे नहीं
 function drawTimeline(){
   const W=tl.clientWidth,H=tl.clientHeight;
   if(tl.width!==W||tl.height!==H){tl.width=W;tl.height=H}
@@ -2622,7 +2780,7 @@ function drawTimeline(){
   for(let s=Math.ceil(view/st)*st;X(s)<W;s+=st){
     tc.beginPath();tc.moveTo(X(s),58);tc.lineTo(X(s),76);tc.stroke();tc.fillText(s.toFixed(2),X(s)+3,72);
   }
-  const l=lines[cur],top=108,h=Math.min(60,H-top-24);
+  const l=lines[cur],top=TL_TOP,h=Math.min(60,H-top-24);
   if(l){
     const a=X(lStart(l)),b=X(lEnd(l));
     tc.fillStyle='#06303a';tc.fillRect(a,top,b-a,h);
@@ -2676,7 +2834,7 @@ function splitUnit(l,i,k){
 }
 function hit(x,y){
   const l=lines[cur];if(!l)return null;
-  const top=108,h=Math.min(60,tl.clientHeight-top-24),u=l.units;
+  const top=TL_TOP,h=Math.min(60,tl.clientHeight-top-24),u=l.units;
   const near=(t,d=14)=>Math.abs(x-X(t))<=d;
   if(l.split&&y>=top-20&&y<top){
     for(let i=1;i<u.length;i++)if(near(u[i].s,6))return{k:'start',i};
@@ -2718,17 +2876,17 @@ function moveLine(x){
   let d=dx/pps;
   // शुरू 0 से पहले न जाए
   d=Math.max(d,-lStart(l));
-  // पड़ोसी लाइनों से थोड़ा ओवरलैप (0.35 सेकंड) की अनुमति — पहले बहुत सख्त था इसलिए लाइन नहीं खिसकती थी
-  if(p&&p.rec){
-    const minStart=lEnd(p)-0.35;
-    d=Math.max(d,minStart-lStart(l));
-  }
-  if(!drag.all&&n&&n.rec){
-    const maxEnd=lStart(n)+0.35;
-    d=Math.min(d,maxEnd-lEnd(l));
-  }
+  // पड़ोसी लाइन से टकराने पर रुकावट नहीं: पड़ोसी का किनारा अपने-आप छोटा हो जाता है
+  // (पड़ोसी का कम से कम 0.3 सेकंड बचा रहेगा)। छोड़ने से पहले तक सब कुछ बदलकर वापस भी किया जा सकता है।
+  if(p&&p.rec)d=Math.max(d,lStart(p)+.3-lStart(l));
+  if(!drag.all&&n&&n.rec)d=Math.min(d,lEnd(n)-.3-lEnd(l));
   l.rec=true;shift(l,d);
   if(drag.all)lines.slice(cur+1).forEach(m=>{if(m.rec)shift(m,d)});
+  else{
+    const a=lStart(l),b=lEnd(l);
+    if(p&&p.rec&&lEnd(p)>a)p.units.forEach(u=>{u.s=Math.min(u.s,a);u.e=Math.min(u.e,a)});
+    if(n&&n.rec&&lStart(n)<b)n.units.forEach(u=>{u.s=Math.max(u.s,b);u.e=Math.max(u.e,b)});
+  }
   // लाइन स्क्रीन पर दिखती रहे
   const mid=lStart(l)+(lEnd(l)-lStart(l))/2;
   if(X(mid)<40||X(mid)>tl.clientWidth-40)view=Math.max(0,mid-tl.clientWidth/(2*pps));
@@ -2822,7 +2980,7 @@ async function saveProject(){
   if(!lines.length)return hint('सेव करने के लिए पहले बोल डालें।');
   hint('प्रोजेक्ट सेव हो रहा है (गाना और फोटो भी फ़ाइल में रखे जा रहे हैं)…');
   const d=project();d.v=3;d.saved=new Date().toISOString();
-  d.extra={leadTime:$('leadTime').value,previewMode:$('previewMode').value,transitionTime:$('transitionTime').value,bgMode,bgFit};
+  d.extra={leadTime:$('leadTime').value,previewMode:$('previewMode').value,transitionTime:$('transitionTime').value,bgMode,bgFit,bgZoom,bgX,bgY};
   let note='';
   try{
     if(hasAudio&&audio.src){const b=await (await fetch(audio.src)).blob();d.audio={name:audioName,type:b.type,data:await blobToURL(b)}}
@@ -2845,6 +3003,7 @@ $('fProj').onchange=async e=>{
     if(d.extra){
       for(const k of ['leadTime','previewMode','transitionTime'])if(d.extra[k]!==undefined)$(k).value=d.extra[k];
       if(d.extra.bgFit)bgFit=d.extra.bgFit;
+      if(d.extra.bgZoom)setBgAdj(d.extra.bgZoom,d.extra.bgX||0,d.extra.bgY||0);else syncBgUI();
     }
     let restored=false;
     if(d.audio&&d.audio.data){
@@ -3006,6 +3165,52 @@ $('xStart').onclick=async()=>{
 };
 audio.onended=()=>{if(exporting&&!exporting.fast)finishExport(false);holdEnd();if(tap){stopTap();hint('गाना ख़त्म हो गया।')}};
 
+
+/* ---------- प्रीव्यू देखते हुए अक्षर साइज़ और फोटो का ज़ूम / जगह ---------- */
+function syncBgUI(){
+  const z=bgZoom;
+  for(const [a,b,c] of [['pvZoom','pvX','pvY'],['stZoom','stX','stY']]){
+    $(a).value=z;$(b).value=bgX;$(c).value=bgY;
+  }
+  $('pvZoomV').textContent=Math.round(z*100)+'%';$('stZoomV').textContent=Math.round(z*100)+'%';
+  $('pvFit').value=bgFit;$('studioFit').value=bgFit;
+}
+function setBgAdj(z,x,y){
+  bgZoom=Math.max(.3,Math.min(4,z));bgX=Math.max(-.8,Math.min(.8,x));bgY=Math.max(-.8,Math.min(.8,y));
+  syncBgUI();
+}
+['pv','st'].forEach(k=>{
+  $(k+'Zoom').oninput=e=>setBgAdj(+e.target.value,bgX,bgY);
+  $(k+'X').oninput=e=>setBgAdj(bgZoom,+e.target.value,bgY);
+  $(k+'Y').oninput=e=>setBgAdj(bgZoom,bgX,+e.target.value);
+});
+$('pvBgReset').onclick=$('stBgReset').onclick=()=>{setBgAdj(1,0,0);hint('फोटो पहले जैसी हो गई।')};
+$('pvFit').onchange=e=>{bgFit=e.target.value;syncBgUI()};
+$('studioFit').addEventListener('change',()=>syncBgUI());
+$('pvSize').oninput=e=>setSize(+e.target.value);
+// माउस से फोटो खिसकाना और पहिये से ज़ूम (प्रीव्यू पर)
+let pvDrag=null;
+pv.addEventListener('pointerdown',e=>{
+  if(exporting||bgMode!==2||!bgImg||!(screen===2||previewing))return;
+  const r=pv.getBoundingClientRect();
+  pvDrag={x:e.clientX,y:e.clientY,bx:bgX,by:bgY,w:r.width,h:r.height};
+  pv.setPointerCapture(e.pointerId);pv.style.cursor='grabbing';
+});
+pv.addEventListener('pointermove',e=>{
+  if(!pvDrag){pv.style.cursor=(bgMode===2&&bgImg&&(screen===2||previewing))?'grab':'default';return}
+  // कैनवास का अपना रेशियो (object-fit:contain) — दिखने वाली चौड़ाई से जगह निकालें
+  const ar=pv.width/pv.height,boxAr=pvDrag.w/pvDrag.h;
+  const dw=boxAr>ar?pvDrag.h*ar:pvDrag.w,dh=boxAr>ar?pvDrag.h:pvDrag.w/ar;
+  setBgAdj(bgZoom,pvDrag.bx+(e.clientX-pvDrag.x)/dw,pvDrag.by+(e.clientY-pvDrag.y)/dh);
+});
+pv.addEventListener('pointerup',()=>{pvDrag=null;pv.style.cursor='grab'});
+pv.addEventListener('pointercancel',()=>{pvDrag=null});
+pv.addEventListener('wheel',e=>{
+  if(bgMode!==2||!bgImg||!(screen===2||previewing))return;
+  e.preventDefault();setBgAdj(bgZoom*(e.deltaY<0?1.05:1/1.05),bgX,bgY);
+},{passive:false});
+syncBgUI();
+
 /* ---------- पूरा प्रीव्यू ---------- */
 function openPreview(){
   if(exporting)return;
@@ -3101,6 +3306,7 @@ function frame(){
   }
   $('bPlay').textContent=audio.paused?'▶':'❚❚';
   $('clock').textContent=t.toFixed(2);
+  if($('pvSize').value!==$('size').value){$('pvSize').value=$('size').value;$('pvSizeV').textContent=$('size').value}
   $('scroll').value=view;
   $('clock1').textContent=t.toFixed(2);$('seek').value=t;
   $('bPlay1').textContent=audio.paused?'▶':'❚❚';
