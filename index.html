@@ -17,7 +17,10 @@ button:hover,.btn:hover{background:#15404a}
 button.on{background:#c62828;border-color:#ff8a80}
 input[type=file]{display:none}
 #pvWrap{flex:0 0 42%;min-height:180px;margin:0 10px;border:1px solid #244;background:#000;display:flex;justify-content:center}
-#step2 #pvWrap{flex:0 0 26%;min-height:120px}
+#step2 #pvWrap{flex:0 0 var(--pvh,44vh);min-height:150px;align-items:center;background:#3a4449}
+#step2 #pv{width:auto;height:auto;max-width:calc(100% - 6px);max-height:calc(100% - 6px);aspect-ratio:16/9;border:2px solid #ffd54a;box-sizing:content-box}
+#pvSizer{flex:0 0 auto;margin:0 10px;height:12px;cursor:ns-resize;background:#0b252c;color:#c5c98f;font-size:10px;line-height:12px;text-align:center;touch-action:none}
+#vol{width:70px!important}
 #step2.show{overflow-y:auto;overflow-x:hidden}
 #step2>.bar:last-child{position:sticky;bottom:0;z-index:3;background:#02161b;border-top:1px solid #0a5a66}
 
@@ -196,6 +199,7 @@ button.stTab.sel{background:#c5c98f;color:#000;font-weight:bold}
 
 <section class="view" id="step2">
 <div id="pvWrap"><canvas id="pv" width="1280" height="720" style="object-fit:cover"></canvas></div>
+<div id="pvSizer" title="ऊपर-नीचे खींचकर प्रीव्यू छोटा-बड़ा करें">⇕ खींचकर प्रीव्यू बड़ा / छोटा करें</div>
 <div class="bar" id="pvAdj">
   <label title="गीत के बोल का साइज़ — नंबर लिखकर भी सेट करें">अक्षर साइज़ <input type="range" id="pvSize" min="20" max="150" step="1" value="56" style="width:100px;accent-color:#c5c98f"> <input type="number" id="pvSizeN" class="nn" min="20" max="150" step="1" value="56"></label>
   <span id="pvBgCtl" style="display:contents"></span>
@@ -2529,13 +2533,22 @@ function holdStart(){
   hold={t};cur=ri;chosen=null;$('hold').classList.add('on');
   hint('लाइन: '+lines[ri].text);
 }
+// Fine Adjustment में ठीक की हुई लाइन: शब्दों में बँटी हो या समय अपने-आप वाले बँटवारे से अलग हो
+function adjusted(l){
+  if(l.open)return false;
+  if(l.split)return true;
+  const d=spread(l.text,lStart(l),lEnd(l));
+  return d.length!==l.units.length||d.some((u,i)=>Math.abs(u.s-l.units[i].s)>.02||Math.abs(u.e-l.units[i].e)>.02);
+}
 function holdEnd(){
   if(!hold)return;
-  const a=hold.t;let b=r2(now());hold=null;$('hold').classList.remove('on');
+  let a=hold.t,b=r2(now());hold=null;$('hold').classList.remove('on');
   const tapped=b-a<.5;
   push();
   const p=lines[ri-1];
-  if(p&&p.rec){
+  // ठीक की हुई पिछली लाइन को कभी न छेड़ें — नई लाइन उसके ख़त्म होने से शुरू हो
+  if(p&&p.rec&&adjusted(p)){if(a<lEnd(p)){a=lEnd(p);b=Math.max(b,r2(a+.5))}}
+  else if(p&&p.rec){
     if(p.open){p.units=spread(p.text,lStart(p),Math.min(a,lStart(p)+8));delete p.open;delete p.split}
     else if(lEnd(p)>a)p.units.forEach(u=>{u.s=Math.min(u.s,a);u.e=Math.min(u.e,a)});
   }
@@ -3448,6 +3461,17 @@ $('stFit').onclick=()=>{setSize(fitSize());fitNote()};
 $('stFont').addEventListener('change',fitNote);
 $('stColors').onclick=()=>openFontDlg();
 
+/* ---------- प्रीव्यू की ऊँचाई माउस से बदलना (याद रहती है) ---------- */
+const PVH_KEY='karaoke-preview-height';
+const setPvH=h=>$('step2').style.setProperty('--pvh',Math.max(150,Math.min(Math.max(150,innerHeight-180),h))+'px');
+try{const h=+localStorage.getItem(PVH_KEY);if(h)setPvH(h)}catch(e){}
+$('pvSizer').onpointerdown=e=>{
+  e.preventDefault();const s=$('pvSizer'),y=e.clientY,h=$('pvWrap').getBoundingClientRect().height;
+  s.setPointerCapture(e.pointerId);
+  s.onpointermove=m=>setPvH(h+m.clientY-y);
+  s.onpointerup=s.onpointercancel=()=>{s.onpointermove=null;try{localStorage.setItem(PVH_KEY,Math.round($('pvWrap').getBoundingClientRect().height))}catch(err){}};
+};
+
 /* ---------- कीबोर्ड ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.blur()});
 let holdKey=null;
@@ -3480,12 +3504,21 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('keyup',e=>{if(hold&&e.code===holdKey){e.preventDefault();holdEnd()}});
 
+// Fine Adjustment में टाइमलाइन सिर्फ़ तब सरके जब चालू लाइन स्क्रीन में पूरी न आती हो; लाइन ख़त्म होने के बाद वहीं टिकी रहे
+function followPlay(t){
+  const W=tl.clientWidth,l=lines[cur];
+  if(screen===2&&!previewing&&!exporting&&l&&l.rec){
+    if(t<lStart(l)-1||t>lEnd(l))return;
+    if(X(t)<0)view=Math.max(0,t-1);
+    else if(X(t)>W*.85&&X(lEnd(l))>W-10)view=Math.max(0,view,Math.min(t-1,lEnd(l)+.4-W/pps));   // बस उतना सरकाओ कि लाइन का अंत दिख जाए
+  }else if(X(t)>W*.85||X(t)<0)view=Math.max(0,t-1);
+}
 function frame(){
   const t=now();
   if(stopAt!==null&&t>=stopAt){audio.pause();stopAt=null}
   if(!audio.paused&&!drag){
     if(screen===1&&!tap&&!hold){const i=lines.findIndex(l=>l.rec&&t>=lStart(l)&&t<lEnd(l));if(i>=0&&i!==cur){cur=i;info()}}
-    if(X(t)>tl.clientWidth*.85||X(t)<0)view=Math.max(0,t-1);
+    followPlay(t);
   }
   $('bPlay').textContent=audio.paused?'▶':'❚❚';
   $('clock').textContent=t.toFixed(2);
